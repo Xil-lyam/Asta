@@ -244,4 +244,6 @@
     <string name="steps_load_failed">दर्ज कदम लोड नहीं हो सके।</string>
     <string name="no_steps">इस काम के लिए कोई कदम दर्ज नहीं हुआ।</string>
     <string name="step_of">कदम %1$d / %2$d\n\n%3$s</string>
+    <string name="lang_fr">फ़्रेंच · Google</string>
+    <string name="lang_fr_hint">Google से फ़्रेंच पहचान (इंटरनेट का उपयोग हो सकता है)। जवाब फ़्रेंच में होंगे।</string>
 </resources>
