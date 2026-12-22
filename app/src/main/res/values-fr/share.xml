@@ -1,0 +1,22 @@
+<resources>
+    <string name="share_to_jarvis">Partager avec Asta</string>
+    <string name="share_passage">Texte partagé</string>
+    <string name="share_read">Lire à voix haute</string>
+    <string name="share_summarize">Résumer</string>
+    <string name="share_reply">Rédiger une réponse</string>
+    <string name="share_summary">Résumé</string>
+    <string name="share_draft">Brouillon de réponse</string>
+    <string name="share_copy">Copier</string>
+    <string name="share_copied">Copié.</string>
+    <string name="share_empty">Sélectionnez du texte dans une autre application et partagez-le avec Asta.</string>
+    <string name="share_too_long">Sélectionnez au maximum 64 000 caractères et partagez à nouveau.</string>
+    <string name="share_unlock">Déverrouillez votre téléphone pour continuer.</string>
+    <string name="share_need_voice">Téléchargez la voix Kokoro dans les réglages d’Asta pour lire à voix haute hors ligne.</string>
+    <string name="share_voice_failed">La voix n’a pas pu lire ce texte. Vérifiez les réglages de voix dans Asta.</string>
+    <string name="share_reading">Lecture en cours…</string>
+    <string name="share_summarizing">Résumé en cours…</string>
+    <string name="share_drafting">Rédaction d’une réponse…</string>
+    <string name="share_need_model">Le modèle local n’a pas pu répondre. Vérifiez qu’il est activé et téléchargé dans les réglages d’Asta, ou essayez une sélection plus courte.</string>
+    <string name="share_model_failed">Aucun modèle n’a répondu. Vérifiez vos réglages ou essayez une sélection plus courte.</string>
+    <string name="share_stopped">Arrêté.</string>
+</resources>

@@ -1,0 +1,42 @@
+package com.jarvis.assistant.router
+
+import java.text.Normalizer
+
+/** Turns common French phrasings into the English commands the router already knows. Anything else is left as is. */
+object FrenchCommands {
+    private fun r(p: String) = Regex("^(?:$p)$")
+
+    private val RULES = listOf(
+        r("(?:continue|continuer|reprends)(?: la)? routine") to "continue routine",
+        r("(?:annule|annuler|arrete|arreter)(?: la)? routine") to "cancel routine",
+        r("annule|annuler|arrete|arrete toi") to "cancel",
+        r("(?:parle|reponds|ecoute)(?: moi)?(?: en)? francais|mode francais") to "speak french",
+        r("(?:parle|reponds|ecoute)(?: moi)?(?: en)? anglais|mode anglais") to "speak english",
+        r("retour|reviens en arriere") to "go back",
+        r("(?:va a l |retourne a l |ecran d )?accueil") to "go home",
+        r("(?:ouvre|montre|affiche)(?: moi)? (?:les |mes )?notifications") to "open notifications",
+        r("(?:fais|prends)(?: une)? capture(?: d ecran)?|capture d ecran") to "take a screenshot",
+        r("verrouille (?:le |mon )?(?:telephone|ecran)") to "lock phone",
+        r("(?:monte|augmente) (?:le )?(?:son|volume)") to "volume up",
+        r("(?:baisse|diminue) (?:le )?(?:son|volume)") to "volume down",
+        r("allume (?:la )?(?:lampe|lampe torche|torche)") to "turn on flashlight",
+        r("eteins (?:la )?(?:lampe|lampe torche|torche)") to "turn off flashlight",
+        r("(?:mets |mets la musique en )?pause") to "pause music",
+        r("(?:reprends|lance|mets) (?:la )?musique") to "play music",
+        r("(?:chanson|musique|piste) suivante") to "next song",
+        r("(?:chanson|musique|piste) precedente") to "previous song",
+        r("quelle heure (?:est il|il est)|il est quelle heure") to "what time is it",
+        r("(?:on est )?quel jour(?: sommes nous| on est)?|quelle est la date") to "what is the date",
+    )
+    private val OPEN = r("(?:ouvre|lance|demarre) (.+)")
+
+    fun toEnglish(raw: String): String {
+        val t = Normalizer.normalize(raw.lowercase(), Normalizer.Form.NFD)
+            .replace(Regex("\\p{Mn}+"), "")
+            .replace(Regex("[^a-z0-9]+"), " ").trim()
+            .removePrefix("jarvis ").removePrefix("asta ")
+            .removeSuffix(" s il te plait").removeSuffix(" s il vous plait")
+        RULES.firstOrNull { it.first.matches(t) }?.let { return it.second }
+        return OPEN.matchEntire(t)?.let { "open " + it.groupValues[1].replace(Regex("^(?:l application |l appli )"), "") } ?: raw
+    }
+}

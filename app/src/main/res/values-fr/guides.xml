@@ -1,0 +1,14 @@
+<resources>
+    <string name="guide_topics">Essayez « show me how to change text size », « use dark mode » ou « change notifications for Clock ».</string>
+    <string name="guide_name_app">Nommez l’application à modifier. Par exemple : « Show me how to change notifications for Clock ».</string>
+    <string name="guide_dark">Touchez la commande Thème sombre mise en évidence pour modifier le réglage.</string>
+    <string name="guide_dark_find">Faites défiler jusqu’à Thème sombre ou Mode sombre dans Affichage.</string>
+    <string name="guide_font_page">Touchez la ligne mise en évidence pour ouvrir les réglages de taille du texte.</string>
+    <string name="guide_font_find">Cherchez Taille de police ou Taille d’affichage et texte. Faites défiler au besoin.</string>
+    <string name="guide_font_slider">Faites glisser le curseur de taille de police jusqu’à ce que l’aperçu soit lisible.</string>
+    <string name="guide_notifications">Touchez l’interrupteur mis en évidence pour autoriser ou couper les notifications de cette application.</string>
+    <string name="guide_notifications_find">Cherchez l’interrupteur principal des notifications de cette application.</string>
+    <string name="guide_changed">Réglage modifié. Vous pouvez le changer à nouveau sur cet écran.</string>
+    <string name="guide_unavailable">Je n’ai pas pu ouvrir cette page des réglages sur ce téléphone.</string>
+    <string name="guide_ended">Guide terminé.</string>
+</resources>

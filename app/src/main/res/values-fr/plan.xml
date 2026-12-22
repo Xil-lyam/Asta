@@ -1,0 +1,19 @@
+<resources>
+    <string name="plan_create">Créer un événement</string>
+    <string name="plan_review">Vérifiez votre projet</string>
+    <string name="plan_title">Titre de l’événement</string>
+    <string name="plan_place">Lieu</string>
+    <string name="plan_packing">Choses à emporter</string>
+    <string name="plan_choose_date">Choisir la date</string>
+    <string name="plan_choose_time">Choisir l’heure locale</string>
+    <string name="plan_confirm_date">Confirmer la date · %1$s</string>
+    <string name="plan_confirm_time">Choisissez l’heure locale pour « %1$s »</string>
+    <string name="plan_open">Ouvrir l’événement dans l’agenda</string>
+    <string name="plan_reminder">Préparer un rappel des affaires · 30 min avant</string>
+    <string name="plan_bring">Apporter %1$s</string>
+    <string name="plan_calendar_review">Vérifiez chaque brouillon, choisissez une alerte et enregistrez dans votre agenda.</string>
+    <string name="plan_no_calendar">Aucune application d’agenda n’a pu ouvrir ce brouillon. Vos modifications sont conservées.</string>
+    <string name="plan_clock_gap">Cette heure locale n’existe pas à cause du changement d’heure. Choisissez-en une autre.</string>
+    <string name="plan_clock_overlap">Cette heure se produit deux fois. Choisissez son décalage UTC.</string>
+    <string name="plan_reopen">Rouvrez Créer un événement pour revoir le message.</string>
+</resources>
