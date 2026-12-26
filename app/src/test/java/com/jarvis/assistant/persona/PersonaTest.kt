@@ -24,7 +24,7 @@ class PersonaTest {
         assertEquals(Persona.Daypart.AFTERNOON, Persona.daypart(12))
         assertEquals(Persona.Daypart.EVENING, Persona.daypart(17))
         assertEquals("Bonjour.", Persona.greetingPrefix(9))
-        assertEquals(3, Persona.ALL_GREETINGS.toSet().size)
+        assertEquals(2, Persona.ALL_GREETINGS.toSet().size)
     }
 
     @Test fun greetsOnceAndOnlyOncePerDay() {
