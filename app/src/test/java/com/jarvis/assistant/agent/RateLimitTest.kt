@@ -51,7 +51,7 @@ class RateLimitTest {
 
     private fun session(key: String, model: String = "auto"): OpenAiCompatibleSession {
         val config = ProviderConfig(PROVIDERS.first { it.id == "gemini" }, server.url("/v1beta/openai").toString().trimEnd('/'), key, model, "")
-        return OpenAiCompatibleSession(config, "You are Jarvis.", emptyList())
+        return OpenAiCompatibleSession(config, "You are Asta.", emptyList())
     }
 
     @Test

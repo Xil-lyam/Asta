@@ -38,7 +38,12 @@ class IslandFrame @JvmOverloads constructor(context: Context, attrs: AttributeSe
     /** Called once per frame while the island is visible, to refresh live content. */
     var onFrame: (() -> Unit)? = null
 
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
+    /** Colour of the glass rim: it tells the state at a glance. */
+    var accent = Color.rgb(140, 196, 255)
+        set(v) { field = v; invalidate() }
+
+    private val rimLight = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(232, 6, 12, 30) }
     private val border = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val shape = Path()
@@ -81,7 +86,23 @@ class IslandFrame @JvmOverloads constructor(context: Context, attrs: AttributeSe
         shape.reset()
         radiusNow = radius + swell
         shape.addRoundRect(rect, radiusNow, radiusNow, Path.Direction.CW)
+        // Liquid glass: deep body tinted by the state colour, a halo and a lit top edge.
+        fill.shader = android.graphics.LinearGradient(0f, rect.top, 0f, rect.bottom,
+            Color.argb(244, 14, 24, 48),
+            Color.argb(236, Color.red(accent) / 6, Color.green(accent) / 6, Color.blue(accent) / 4),
+            android.graphics.Shader.TileMode.CLAMP)
+        rimLight.shader = null
+        rimLight.color = accent
+        rimLight.alpha = 45
+        rimLight.strokeWidth = 5 * density
+        canvas.drawPath(shape, rimLight)
         canvas.drawPath(shape, fill)
+        rimLight.alpha = 255
+        rimLight.strokeWidth = 1.2f * density
+        rimLight.shader = android.graphics.LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
+            intArrayOf(0xCCFFFFFF.toInt(), accent and 0x00FFFFFF or 0x55000000, accent and 0x00FFFFFF or 0xAA000000.toInt()),
+            null, android.graphics.Shader.TileMode.CLAMP)
+        canvas.drawPath(shape, rimLight)
 
         canvas.save()
         canvas.clipPath(shape)
@@ -99,7 +120,7 @@ class IslandFrame @JvmOverloads constructor(context: Context, attrs: AttributeSe
         if (gradient == null || gradientFor != cx) {
             gradientFor = cx
             gradient = SweepGradient(cx, cy,
-                intArrayOf(0x00FFFFFF, 0x55FFFFFF, 0xFFFFFFFF.toInt(), 0x55FFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0x66FFFFFF, 0x00FFFFFF),
+                intArrayOf(0x0078D6FF, 0x8878D6FF.toInt(), 0xFFFFFFFF.toInt(), 0x886C5CFF.toInt(), 0x006C5CFF, 0x0078D6FF, 0xAA78D6FF.toInt(), 0x0078D6FF),
                 floatArrayOf(0f, 0.12f, 0.22f, 0.32f, 0.45f, 0.6f, 0.78f, 1f))
         }
         val angle = (SystemClock.uptimeMillis() % 2400L) / 2400f * 360f
@@ -159,6 +180,8 @@ class LevelBars @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         val h = height.toFloat()
         val gap = w / 4f
         val bw = gap * 0.55f
+        if (paint.shader == null) paint.shader = android.graphics.LinearGradient(0f, 0f, w, h,
+            Color.rgb(120, 214, 255), Color.rgb(150, 130, 255), android.graphics.Shader.TileMode.CLAMP)
         for (i in heights.indices) {
             val bh = max(bw, h * heights[i])
             val x = gap * i + (gap - bw) / 2

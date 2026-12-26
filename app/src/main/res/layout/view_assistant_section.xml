@@ -134,7 +134,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/runtimeButton"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Jarvis.Glass.Tonal"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="10dp"
@@ -144,7 +144,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/permissionsButton"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Jarvis.Glass.Tonal"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="10dp"
@@ -154,7 +154,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/memoriesButton"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Jarvis.Glass.Tonal"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="10dp"

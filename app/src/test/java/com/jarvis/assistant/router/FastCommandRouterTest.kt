@@ -10,7 +10,7 @@ class FastCommandRouterTest {
 
     @Test fun opensAppsInEnglish() {
         assertEquals(FastCommand.OpenApp("youtube"), p("open YouTube"))
-        assertEquals(FastCommand.OpenApp("whatsapp"), p("Hey Jarvis, open WhatsApp."))
+        assertEquals(FastCommand.OpenApp("whatsapp"), p("Hey Asta, open WhatsApp."))
         assertEquals(FastCommand.OpenApp("chrome"), p("please launch the chrome app"))
         assertEquals(FastCommand.OpenApp("settings"), p("open settings"))
         assertEquals(FastCommand.OpenApp("play store"), p("can you open play store please"))
@@ -170,7 +170,7 @@ class FastCommandRouterTest {
 
     @Test fun callingByName() {
         assertEquals(FastCommand.CallContact("mom"), p("call mom"))
-        assertEquals(FastCommand.CallContact("rahul sharma"), p("Hey Jarvis, call Rahul Sharma"))
+        assertEquals(FastCommand.CallContact("rahul sharma"), p("Hey Asta, call Rahul Sharma"))
         assertEquals(FastCommand.CallContact("rahul"), p("rahul ko call karo"))
         assertEquals(FastCommand.CallContact("mummy"), p("mummy ko phone lagao"))
         assertEquals(FastCommand.CallContact("प्रिया"), p("प्रिया को कॉल करो"))

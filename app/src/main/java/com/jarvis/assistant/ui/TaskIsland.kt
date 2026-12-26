@@ -56,9 +56,103 @@ class TaskIsland(private val service: AccessibilityService) {
 
     val isShowing get() = ui != null
 
+    private var photos = emptyList<android.net.Uri>()
+    private var chosen: android.net.Uri? = null
+    private var music = false
+
+    /** Opens the island as a player with its list of titles. */
+    fun showMusic() {
+        photos = emptyList()
+        music = true
+        mode = Mode.DONE
+        status = ""
+        MusiqueIle.onChange = { if (music) render() }
+        render()
+        expand()
+        main.removeCallbacks(autoCollapse)
+    }
+
+    private fun renderMusic(b: ViewIslandBinding) {
+        b.expSongs.visibility = if (music) View.VISIBLE else View.GONE
+        if (!music) return
+        b.expTask.text = MusiqueIle.current?.title ?: "Aucun titre"
+        b.expStatus.visibility = View.GONE
+        b.expPrimary.text = if (MusiqueIle.playing) "Pause" else "Lecture"
+        b.expPrimary.setOnClickListener { MusiqueIle.toggle() }
+        b.expSecondary.text = "Suivant"
+        b.expSecondary.setOnClickListener { MusiqueIle.move(service, 1) }
+        b.expSongs.removeAllViews()
+        // Five titles around the current one: touch to play, hold to remove.
+        val first = (MusiqueIle.index - 1).coerceAtMost(MusiqueIle.queue.size - 5).coerceAtLeast(0)
+        for (i in first until minOf(first + 5, MusiqueIle.queue.size)) {
+            val row = android.widget.TextView(service)
+            row.text = MusiqueIle.queue[i].title
+            row.maxLines = 1
+            row.ellipsize = android.text.TextUtils.TruncateAt.END
+            row.textSize = 14f
+            row.setTextColor(if (i == MusiqueIle.index) service.color(R.color.accent) else 0xFFAEBBD6.toInt())
+            val pad = (7 * density).toInt()
+            row.setPadding(0, pad, 0, pad)
+            row.setOnClickListener { MusiqueIle.start(service, i) }
+            row.setOnLongClickListener { MusiqueIle.remove(service, i); true }
+            b.expSongs.addView(row)
+        }
+    }
+
+    /** Opens the island as a photo window; touch a picture to choose it, then share it. */
+    fun showPhotos(found: List<android.net.Uri>) {
+        photos = found
+        chosen = found.firstOrNull()
+        mode = Mode.DONE
+        status = ""
+        task = "Vos photos"
+        render()
+        val b = ui ?: return
+        fillPhotos(b)
+        expand()
+        main.removeCallbacks(autoCollapse)
+    }
+
+    fun closePhotos() {
+        if (photos.isEmpty()) return
+        hide()
+    }
+
+    private fun fillPhotos(b: ViewIslandBinding) {
+        b.expPhotos.removeAllViews()
+        val size = (84 * density).toInt()
+        val views = photos.map { uri ->
+            android.widget.ImageView(service).apply {
+                scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                clipToOutline = true
+                setBackgroundResource(R.drawable.bg_island_button)
+                alpha = if (uri == chosen) 1f else 0.5f
+                b.expPhotos.addView(this, android.widget.LinearLayout.LayoutParams(size, size).apply { marginEnd = (8 * density).toInt() })
+            }
+        }
+        views.forEachIndexed { i, view ->
+            view.setOnClickListener {
+                chosen = photos[i]
+                views.forEachIndexed { k, other -> other.animate().alpha(if (k == i) 1f else 0.5f).setDuration(160).start() }
+            }
+        }
+        val list = photos
+        Thread {
+            list.forEachIndexed { i, uri ->
+                val picture = runCatching {
+                    if (Build.VERSION.SDK_INT >= 29) service.contentResolver.loadThumbnail(uri, android.util.Size(size, size), null)
+                    else service.contentResolver.openInputStream(uri)?.use {
+                        android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = 8 })
+                    }
+                }.getOrNull()
+                main.post { views[i].setImageBitmap(picture) }
+            }
+        }.start()
+    }
+
     // ---- States ----
 
-    /** Jarvis heard "Hey Jarvis" (or asked a question) and is listening. */
+    /** Jarvis heard "Hey Asta" (or asked a question) and is listening. */
     fun listening(partialText: (() -> String)? = null, level: (() -> Float)? = null) {
         mode = Mode.LISTENING
         partial = partialText
@@ -70,6 +164,8 @@ class TaskIsland(private val service: AccessibilityService) {
     /** Jarvis is working on [task] (null keeps the current task, e.g. after asking a question). */
     fun working(task: String? = null) {
         if (task != null) this.task = task
+        photos = emptyList()
+        music = false
         mode = Mode.WORKING
         partial = null
         micLevel = null
@@ -119,6 +215,9 @@ class TaskIsland(private val service: AccessibilityService) {
         main.removeCallbacks(autoCollapse)
         task = null
         status = ""
+        photos = emptyList()
+        chosen = null
+        music = false
         speaking = false
         b.island.onFrame = null
         b.island.animate().scaleX(0.5f).scaleY(0.5f).alpha(0f).setDuration(200)
@@ -141,6 +240,12 @@ class TaskIsland(private val service: AccessibilityService) {
         if (done) {
             b.islandResult.setImageResource(if (mode == Mode.DONE) R.drawable.ic_check else R.drawable.ic_stop)
             b.islandResult.imageTintList = ColorStateList.valueOf(service.color(if (mode == Mode.DONE) R.color.ok else R.color.warn))
+        }
+        b.island.accent = when (mode) {
+            Mode.DONE -> service.color(R.color.ok)
+            Mode.FAILED -> service.color(R.color.warn)
+            Mode.WORKING -> 0xFF9A86FF.toInt()
+            else -> service.color(R.color.accent)
         }
         val orbMode = if (mode == Mode.LISTENING) ArcReactorView.Mode.LISTENING else ArcReactorView.Mode.WORKING
         b.islandOrb.mode = orbMode
@@ -195,6 +300,15 @@ class TaskIsland(private val service: AccessibilityService) {
         }
         b.expSecondary.setText(R.string.open_jarvis)
         b.expSecondary.setOnClickListener { openApp() }
+
+        renderMusic(b)
+        b.expPhotoScroll.visibility = if (photos.isEmpty()) View.GONE else View.VISIBLE
+        if (photos.isNotEmpty()) {
+            b.expPrimary.text = "Partager"
+            b.expPrimary.setOnClickListener { chosen?.let { uri -> collapse(); runCatching { PhotosIle.share(service, uri) } } }
+            b.expSecondary.text = "Fermer"
+            b.expSecondary.setOnClickListener { hide() }
+        }
     }
 
     private fun openApp() {
@@ -250,6 +364,7 @@ class TaskIsland(private val service: AccessibilityService) {
                 // Compact content fades out quickly; the card's content fades in near the end.
                 b.compact.alpha = (1f - v * 3f).coerceIn(0f, 1f)
                 b.expanded.alpha = ((v - 0.45f) / 0.45f).coerceIn(0f, 1f)
+                b.expanded.translationY = (1f - v) * -14 * density
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 private var cancelled = false
@@ -270,6 +385,9 @@ class TaskIsland(private val service: AccessibilityService) {
     private fun create(): ViewIslandBinding? {
         // Inflate with the app's theme: the service context has none.
         val b = ViewIslandBinding.inflate(LayoutInflater.from(ContextThemeWrapper(service, R.style.Theme_Jarvis)))
+        for (button in listOf<View>(b.expPrimary, b.expSecondary)) {
+            button.stateListAnimator = android.animation.AnimatorInflater.loadStateListAnimator(service, R.animator.press)
+        }
         b.compact.setOnClickListener { expand() }
         b.expHeader.setOnClickListener { collapse() }
         b.root.setOnTouchListener { _, e ->

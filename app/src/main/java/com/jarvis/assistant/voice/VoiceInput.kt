@@ -24,7 +24,7 @@ import com.k2fsa.sherpa.onnx.OnlineStream
 import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
 import java.io.File
 
-/** The "Hey Jarvis" keyword model: a 17 MB download, of which only ~5 MB of int8 files are kept. */
+/** The "Hey Asta" keyword model: a 17 MB download, of which only ~5 MB of int8 files are kept. */
 object WakeModel {
     const val URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2"
     const val ENCODER = "encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx"
@@ -32,7 +32,7 @@ object WakeModel {
     const val JOINER = "joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx"
     val KEEP_FILES = setOf(ENCODER, DECODER, JOINER, "tokens.txt")
     /** BPE tokens from the model's bpe.model, with per-keyword boost (:) and threshold (#). Tuned: 18/18 hits, 0/60 false alarms. */
-    const val KEYWORDS = "▁HE Y ▁JA R VI S :2.0 #0.1 @HEY_JARVIS\n▁JA R VI S :2.0 #0.15 @JARVIS\n"
+    const val KEYWORDS = "▁HE Y ▁AS TA :2.0 #0.1 @HEY_ASTA\n▁AS TA :2.0 #0.15 @ASTA\n"
     /** Listened for while Jarvis speaks: "stop" cuts it off even when the words are drowned by its own voice. */
     const val STOP_KEYWORD = "▁ST O P :2.0 #0.15 @STOP"
     fun dir(context: Context) = File(context.filesDir, "kws")
@@ -49,7 +49,7 @@ object SpeechModel {
 
 /**
  * Owns the microphone. Listens for the wake word, then transcribes the command from the same
- * audio stream, so nothing is lost between "Hey Jarvis" and what follows. Everything runs on
+ * audio stream, so nothing is lost between "Hey Asta" and what follows. Everything runs on
  * the phone. Callbacks are delivered on the main thread.
  */
 class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
@@ -145,7 +145,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         onBargeIn = bargeIn
         val custom = customWakePhrase
         speakingSaysName = (custom.isNotEmpty() && " ${words(spoken).joinToString(" ")} ".contains(" ${custom.lowercase()} ")) ||
-            words(spoken).any { it.length >= 4 && editDistance(it, "jarvis") <= 1 }
+            words(spoken).any { it == "asta" }
         speakingSaysStop = soundsLikeStop(spoken)
         speakingWords = words(spoken).toSet()
         muted = false
@@ -164,7 +164,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             if (spotter == null && WakeModel.isInstalled(context)) {
                 try {
                     val dir = WakeModel.dir(context)
-                    File(dir, "jarvis_keywords.txt").writeText(WakeModel.KEYWORDS)
+                    File(dir, "asta_keywords.txt").writeText(WakeModel.KEYWORDS)
                     spotter = KeywordSpotter(
                         config = KeywordSpotterConfig(
                             featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
@@ -177,7 +177,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                                 tokens = File(dir, "tokens.txt").absolutePath,
                                 numThreads = 1,
                             ),
-                            keywordsFile = File(dir, "jarvis_keywords.txt").absolutePath,
+                            keywordsFile = File(dir, "asta_keywords.txt").absolutePath,
                             keywordsScore = 2.0f,
                             keywordsThreshold = 0.1f,
                         ),
@@ -306,7 +306,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
 
     /**
      * Keeps the microphone open. If Android takes it away (another app, a call, a dead audio object) or silences it, the
-     * microphone is reopened with a growing pause, instead of leaving "Hey Jarvis" deaf until the service restarts.
+     * microphone is reopened with a growing pause, instead of leaving "Hey Asta" deaf until the service restarts.
      */
     private fun loop(gen: Int) {
         var failures = 0
@@ -350,7 +350,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             // The "voice call" source switches on the phone's echo cancellation, so Jarvis's own voice
             // is largely removed from what the microphone hears and the user can talk over it.
             // Idle listening uses the plain recognition source: the "voice call" source runs the phone's call-quality noise
-            // suppression and gain control, which flattens quiet or distant speech and makes "Hey Jarvis" much harder to
+            // suppression and gain control, which flattens quiet or distant speech and makes "Hey Asta" much harder to
             // catch. The call source (with echo cancellation) is used only while Jarvis is talking, so the user can interrupt.
             val withEcho = wantsEchoCancellation()
             openedWithEcho = withEcho
@@ -637,6 +637,8 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
 
         private val LEADING_YES = Regex("^(?i)yes[,.!?]*\\s+")
 
+        private val ASTA_HEARD = setOf("asta", "astra", "hasta", "aster")
+
         /**
          * Removes the wake word (and anything before it) from the front of a transcript, plus Jarvis's
          * own "Yes?" prompt. The recogniser spells the wake word inconsistently ("Jarvis", "Arvis",
@@ -656,8 +658,8 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                     val one = letters(words[i])
                     val two = if (i + 1 < words.size) one + letters(words[i + 1]) else ""
                     when {
-                        one.length >= 4 && editDistance(one, "jarvis") <= 1 -> { cut = i + 1; break }
-                        two.length >= 5 && editDistance(two, "jarvis") <= 1 -> { cut = i + 2; break } // "jar vis"
+                        one in ASTA_HEARD -> { cut = i + 1; break }
+                        two == "asta" -> { cut = i + 2; break } // "jar vis"
                     }
                 }
             }

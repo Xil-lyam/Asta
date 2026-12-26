@@ -203,7 +203,7 @@ class FloatingBubble(private val service: AccessibilityService) {
         }
     }
 
-    /** The orb itself: a soft violet-to-blue sphere that breathes while Jarvis listens and turns grey when it is off. */
+    /** The orb itself: a soft blue sphere that breathes while Jarvis listens and turns grey when it is off. */
     class OrbView(context: Context) : View(context) {
         var mode: Phase = Phase.IDLE
             set(value) { if (field != value) { field = value; invalidate() } }
@@ -227,8 +227,8 @@ class FloatingBubble(private val service: AccessibilityService) {
             canvas.drawCircle(cx, cy + r * 0.12f, r * 1.3f, paint)
 
             // The sphere: violet top-left to blue bottom-right.
-            val a = if (off) Color.rgb(150, 150, 158) else Color.rgb(214, 150, 255)
-            val b = if (off) Color.rgb(84, 84, 92) else Color.rgb(78, 108, 255)
+            val a = if (off) Color.rgb(150, 150, 158) else Color.rgb(120, 214, 255)
+            val b = if (off) Color.rgb(84, 84, 92) else Color.rgb(24, 76, 210)
             paint.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, a, b, Shader.TileMode.CLAMP)
             canvas.drawCircle(cx, cy, r, paint)
 

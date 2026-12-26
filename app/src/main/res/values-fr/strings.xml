@@ -139,7 +139,7 @@
     <string name="app_tips_example">Une par ligne, ex. : WhatsApp : la loupe est en haut à droite</string>
     <string name="show_island">Afficher l’îlot de tâche en haut pendant qu’Asta travaille. La notification permet aussi de le masquer ou de l’afficher.</string>
     <string name="show_bubble">Afficher la bulle flottante sur les autres applications. Touchez pour parler, glissez pour déplacer, maintenez pour ouvrir Asta. Nécessite le contrôle du téléphone.</string>
-    <string name="custom_wake_message">Ajoutez une phrase en anglais à utiliser en plus de Hey Jarvis. Effacez-la pour revenir à la phrase par défaut.</string>
+    <string name="custom_wake_message">Ajoutez une phrase en anglais à utiliser en plus de Hey Asta. Effacez-la pour revenir à la phrase par défaut.</string>
     <string name="wake_phrase_invalid">Utilisez des lettres anglaises et des espaces, 40 caractères au maximum.</string>
     <string name="kokoro_not_downloaded">Téléchargez d’abord la voix Kokoro. La voix du système est utilisée pour l’instant.</string>
     <string name="kokoro_slow">Sur ce téléphone, Kokoro met %1$.1f secondes par seconde de parole et marque donc des pauses. Une voix en ligne ou celle du téléphone n’en marquera pas.</string>
@@ -179,9 +179,9 @@
     <string name="help_gemini">Obtenez une clé API sur aistudio.google.com → Get API key. Laissez le modèle sur auto pour qu’Asta choisisse le plus récent compatible avec votre clé, ou saisissez un ID.</string>
     <string name="help_groq">Obtenez une clé API sur console.groq.com/keys.</string>
     <string name="help_custom">Tout serveur doté d’un point d’accès /chat/completions compatible OpenAI et prenant en charge les outils.</string>
-    <string name="ob_welcome_body">Je peux utiliser votre téléphone pour vous. Dites « Hey Jarvis » puis ce qu’il vous faut : envoyer un message, ouvrir une application, changer un réglage.\n\nConfigurons-moi. Cela prend environ deux minutes.</string>
+    <string name="ob_welcome_body">Je peux utiliser votre téléphone pour vous. Dites « Hey Asta » puis ce qu’il vous faut : envoyer un message, ouvrir une application, changer un réglage.\n\nConfigurons-moi. Cela prend environ deux minutes.</string>
     <string name="ob_mic_title">Laissez-moi vous entendre</string>
-    <string name="ob_mic_body">J’ai besoin du micro pour entendre « Hey Jarvis » et vos commandes. La détection du mot d’activation se fait entièrement sur votre téléphone.</string>
+    <string name="ob_mic_body">J’ai besoin du micro pour entendre « Hey Asta » et vos commandes. La détection du mot d’activation se fait entièrement sur votre téléphone.</string>
     <string name="allow_microphone">Autoriser le micro</string>
     <string name="ob_control_title">Laissez-moi utiliser votre téléphone</string>
     <string name="ob_control_body">Pour toucher, saisir et faire défiler à votre place, Android exige d’activer Asta dans les réglages d’accessibilité :\n\n1. Touchez Ouvrir les réglages ci-dessous\n2. Trouvez Applications installées (ou téléchargées)\n3. Touchez Asta phone control et activez-le</string>
@@ -189,16 +189,16 @@
     <string name="ob_control_note">Option grisée ou message « Paramètre restreint » ? Ouvrez les informations de l’application Asta, touchez ⋮ en haut, choisissez « Autoriser les paramètres restreints », puis réessayez.</string>
     <string name="open_app_info">Ouvrir les informations d’Asta</string>
     <string name="ob_bg_title">Rester à votre écoute</string>
-    <string name="ob_bg_body">Autorisez Asta à fonctionner en arrière-plan pour que j’entende « Hey Jarvis » même écran éteint.\n\nSur Samsung, Xiaomi et certains autres téléphones, réglez aussi la batterie d’Asta sur « Sans restriction ».</string>
+    <string name="ob_bg_body">Autorisez Asta à fonctionner en arrière-plan pour que j’entende « Hey Asta » même écran éteint.\n\nSur Samsung, Xiaomi et certains autres téléphones, réglez aussi la batterie d’Asta sur « Sans restriction ».</string>
     <string name="continue_anyway">Continuer quand même</string>
     <string name="ob_dl_title">Des oreilles et une voix</string>
-    <string name="ob_dl_body">Trois téléchargements qui fonctionnent entièrement sur votre téléphone : la détection de « Hey Jarvis », la reconnaissance de vos commandes et Kokoro, une voix naturelle. Préférez le Wi-Fi. Vous pouvez continuer pendant le téléchargement.</string>
+    <string name="ob_dl_body">Trois téléchargements qui fonctionnent entièrement sur votre téléphone : la détection de « Hey Asta », la reconnaissance de vos commandes et Kokoro, une voix naturelle. Préférez le Wi-Fi. Vous pouvez continuer pendant le téléchargement.</string>
     <string name="download_all">Tout télécharger (175 Mo)</string>
     <string name="ob_model_title">Connectez mon cerveau</string>
     <string name="ob_model_body_none">Choisissez l’IA qui réfléchit : Claude, OpenAI ou un modèle sur votre ordinateur avec LM Studio ou Ollama. Vous pourrez en ajouter d’autres et choisir le principal.</string>
     <string name="ob_model_body">Je réfléchirai avec %1$s. Vous pouvez ajouter des modèles et changer le principal dans la page Modèles.</string>
     <string name="ob_done_title">Tous les systèmes sont prêts</string>
-    <string name="ob_done_body">Dites « Hey Jarvis » à tout moment ou touchez le micro dans l’application. Essayez : « Hey Jarvis, envoie un message à ma femme sur WhatsApp et dis-lui que je l’aime. »</string>
+    <string name="ob_done_body">Dites « Hey Asta » à tout moment ou touchez le micro dans l’application. Essayez : « Hey Asta, envoie un message à ma femme sur WhatsApp et dis-lui que je l’aime. »</string>
     <string name="turn_on_jarvis">Activer Asta</string>
     <string name="item_mic_title">Micro</string>
     <string name="item_mic_sub">Pour qu’Asta vous entende</string>
@@ -207,7 +207,7 @@
     <string name="item_bg_title">Activité en arrière-plan</string>
     <string name="item_bg_sub">Asta continue d’écouter écran éteint</string>
     <string name="item_wake_title">Mot d’activation</string>
-    <string name="item_wake_sub">Détecteur « Hey Jarvis » hors ligne · 17 Mo</string>
+    <string name="item_wake_sub">Détecteur « Hey Asta » hors ligne · 17 Mo</string>
     <string name="item_speech_title">Reconnaissance vocale</string>
     <string name="item_speech_sub">Comprend vos commandes hors ligne · 57 Mo</string>
     <string name="item_voice_title">Voix Kokoro</string>
@@ -227,7 +227,7 @@
     <string name="history_intro">Touchez une tâche pour revoir chaque étape. Maintenez pour la supprimer.</string>
     <string name="memories_intro">Ce que vous avez demandé à Asta de retenir et les noms d’applications appris. Touchez une note pour la modifier, maintenez pour la supprimer. Tout reste sur ce téléphone.</string>
     <string name="history_empty">Aucune tâche enregistrée.</string>
-    <string name="memories_empty">Rien d’enregistré. Essayez : « Hey Jarvis, retiens que je préfère les réponses courtes. »</string>
+    <string name="memories_empty">Rien d’enregistré. Essayez : « Hey Asta, retiens que je préfère les réponses courtes. »</string>
     <string name="clear_history">Effacer l’historique des tâches</string>
     <string name="delete_everything">Tout supprimer</string>
     <string name="load_failed">Impossible de charger les éléments enregistrés.</string>
@@ -246,4 +246,6 @@
     <string name="steps_load_failed">Impossible de charger les étapes enregistrées.</string>
     <string name="no_steps">Aucune étape n’a été enregistrée pour cette tâche.</string>
     <string name="step_of">Étape %1$d sur %2$d\n\n%3$s</string>
+    <string name="asta_hello">Bonjour</string>
+    <string name="asta_help">Comment puis-je vous aider ?</string>
 </resources>

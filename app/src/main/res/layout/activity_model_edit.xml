@@ -8,6 +8,7 @@
     android:orientation="vertical">
 
     <LinearLayout
+        android:animateLayoutChanges="true"
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:gravity="center_vertical"
@@ -16,7 +17,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/back"
-            style="@style/Widget.Material3.Button.IconButton"
+            style="@style/Jarvis.Glass.Icon"
             android:layout_width="52dp"
             android:layout_height="52dp"
             android:contentDescription="@string/back"
@@ -36,7 +37,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/delete"
-            style="@style/Widget.Material3.Button.IconButton"
+            style="@style/Jarvis.Glass.Icon"
             android:layout_width="52dp"
             android:layout_height="52dp"
             android:contentDescription="@string/delete_model"
@@ -202,7 +203,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/testButton"
-                        style="@style/Widget.Material3.Button.TonalButton"
+                        style="@style/Jarvis.Glass.Tonal"
                         android:layout_width="match_parent"
                         android:layout_height="52dp"
                         android:text="@string/test_connection"

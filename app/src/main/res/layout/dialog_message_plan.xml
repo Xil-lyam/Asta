@@ -22,13 +22,13 @@
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:importantForAutofill="no"
                 android:saveEnabled="false" android:inputType="textCapSentences" />
         </com.google.android.material.textfield.TextInputLayout>
-        <Button android:id="@+id/date" style="@style/Widget.Material3.Button.OutlinedButton"
+        <Button android:id="@+id/date" style="@style/Jarvis.Glass.Outlined"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/plan_choose_date" />
-        <Button android:id="@+id/time" style="@style/Widget.Material3.Button.OutlinedButton"
+        <Button android:id="@+id/time" style="@style/Jarvis.Glass.Outlined"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/plan_choose_time" />
-        <Button android:id="@+id/openEvent" style="@style/Widget.Material3.Button.OutlinedButton"
+        <Button android:id="@+id/openEvent" style="@style/Jarvis.Glass.Outlined"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/plan_open" />
-        <Button android:id="@+id/openReminder" style="@style/Widget.Material3.Button.OutlinedButton"
+        <Button android:id="@+id/openReminder" style="@style/Jarvis.Glass.Outlined"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/plan_reminder" />
         <TextView android:id="@+id/status" style="@style/Jarvis.Body"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite"

@@ -11,18 +11,18 @@
     <LinearLayout
         android:id="@+id/compact"
         android:layout_width="wrap_content"
-        android:layout_height="36dp"
+        android:layout_height="42dp"
         android:layout_gravity="top|center_horizontal"
         android:gravity="center_vertical"
-        android:minWidth="128dp"
+        android:minWidth="150dp"
         android:orientation="horizontal"
         android:paddingStart="9dp"
         android:paddingEnd="13dp">
 
         <com.jarvis.assistant.ui.ArcReactorView
             android:id="@+id/islandOrb"
-            android:layout_width="20dp"
-            android:layout_height="20dp" />
+            android:layout_width="28dp"
+            android:layout_height="28dp" />
 
         <ImageView
             android:id="@+id/islandResult"
@@ -41,7 +41,8 @@
             android:maxWidth="210dp"
             android:maxLines="1"
             android:textColor="#FFFFFF"
-            android:textSize="13sp"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-medium"
             tools:text="Opening WhatsApp…" />
 
         <com.jarvis.assistant.ui.LevelBars
@@ -70,8 +71,8 @@
 
             <com.jarvis.assistant.ui.ArcReactorView
                 android:id="@+id/expOrb"
-                android:layout_width="26dp"
-                android:layout_height="26dp" />
+                android:layout_width="44dp"
+                android:layout_height="44dp" />
 
             <TextView
                 android:layout_width="0dp"
@@ -88,7 +89,7 @@
                 android:id="@+id/expState"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="#8E8E93"
+                android:textColor="#A9C7F5"
                 android:textSize="13sp"
                 tools:text="Working" />
 
@@ -119,9 +120,31 @@
             android:ellipsize="end"
             android:lineSpacingExtra="2dp"
             android:maxLines="3"
-            android:textColor="#A1A1A6"
+            android:textColor="#AEBBD6"
             android:textSize="14sp"
             tools:text="Opening WhatsApp…" />
+
+        <LinearLayout
+            android:id="@+id/expSongs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
+        <HorizontalScrollView
+            android:id="@+id/expPhotoScroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/expPhotos"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </HorizontalScrollView>
 
         <LinearLayout
             android:layout_width="match_parent"

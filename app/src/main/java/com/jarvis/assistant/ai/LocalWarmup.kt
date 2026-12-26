@@ -10,7 +10,7 @@ import org.json.JSONObject
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Sends a one-token request to the local model the moment "Hey Jarvis" is heard. That brings the model's weights back
+ * Sends a one-token request to the local model the moment "Hey Asta" is heard. That brings the model's weights back
  * into memory (Android may have paged them out while idle) and lets llama-server cache the fixed system prompt, so the
  * real request, a second or two later, does not pay for them. It never starts the server; if the server is not
  * answering it does nothing. A tool list can be passed, but Jarvis only warms the short chat prompt: a long prompt

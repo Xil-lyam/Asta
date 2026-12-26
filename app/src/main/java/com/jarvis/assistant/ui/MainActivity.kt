@@ -38,6 +38,9 @@ class MainActivity : AppCompatActivity() {
             true
         }
         if (savedInstanceState == null) {
+            val media = arrayOf(PhotosIle.permission, MusiqueIle.permission).distinct().toTypedArray()
+            if (media.any { checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED })
+                requestPermissions(media + Setup.PERMISSIONS, 2)
             ui.nav.selectedItemId = intent.getIntExtra(EXTRA_TAB, R.id.nav_home)
             // Ask for anything Android lets an app request directly, every time it's missing.
             if (!Setup.isDone(this, Setup.Item.MICROPHONE)) requestPermissions(Setup.PERMISSIONS, 1)
@@ -47,7 +50,8 @@ class MainActivity : AppCompatActivity() {
     fun goTo(tabId: Int) { ui.nav.selectedItemId = tabId }
 
     private fun show(fragment: Fragment) {
-        supportFragmentManager.beginTransaction().replace(R.id.pages, fragment).commit()
+        supportFragmentManager.beginTransaction().setReorderingAllowed(true)
+            .setCustomAnimations(R.anim.glass_in, R.anim.glass_out).replace(R.id.pages, fragment).commit()
     }
 
     companion object {

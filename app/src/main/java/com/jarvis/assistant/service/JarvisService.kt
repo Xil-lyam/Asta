@@ -77,7 +77,7 @@ import java.util.concurrent.locks.ReentrantLock
 import java.util.concurrent.TimeUnit
 
 /**
- * Long-running foreground service: waits for "Hey Jarvis", listens for the command, runs the
+ * Long-running foreground service: waits for "Hey Asta", listens for the command, runs the
  * phone agent on a worker thread, and speaks the result. Voice work happens on the main thread.
  */
 class JarvisService : Service() {
@@ -322,9 +322,9 @@ class JarvisService : Service() {
 
     // ---- Voice flow ----
     //
-    // A conversation: "Hey Jarvis" (or a follow-up straight after a reply) → listen → work → reply.
+    // A conversation: "Hey Asta" (or a follow-up straight after a reply) → listen → work → reply.
     // The microphone stays open while Jarvis works and while it replies, so the user can interrupt
-    // at any point: by saying "Hey Jarvis" or, during a reply, simply by talking over it.
+    // at any point: by saying "Hey Asta" or, during a reply, simply by talking over it.
 
     /** What to do when the current speech ends naturally (also run if it's stopped from the island). */
     private var afterSpeech: (() -> Unit)? = null
@@ -393,7 +393,7 @@ class JarvisService : Service() {
         when (state) {
             State.LISTENING_COMMAND -> return
             State.WORKING -> {
-                // "Hey Jarvis" during a task: listen for the next command, but let the task go on. It is replaced only
+                // "Hey Asta" during a task: listen for the next command, but let the task go on. It is replaced only
                 // when a new command is actually heard, so a stray detection no longer kills a slow request.
                 interruptedWork = board.foreground() != null
                 interruptSpeech()
@@ -427,7 +427,7 @@ class JarvisService : Service() {
     }
 
     /**
-     * Transcribes the next thing the user says. After "Hey Jarvis" ([promptIfQuiet]) Jarvis says
+     * Transcribes the next thing the user says. After "Hey Asta" ([promptIfQuiet]) Jarvis says
      * "Yes?" if they pause; for a [followUp] it waits quietly for a few seconds and gives up silently.
      */
     private fun listen(promptIfQuiet: Boolean, followUp: Boolean = false, interrupted: Boolean = false) {
@@ -437,7 +437,7 @@ class JarvisService : Service() {
         island { it.listening(if (useOfflineAsr) ({ voice.partialText }) else null, { voice.level }) }
         if (useOfflineAsr) {
             voice.start()
-            // Keeps transcribing from the wake word on, so "Hey Jarvis, call mum" works in one breath.
+            // Keeps transcribing from the wake word on, so "Hey Asta, call mum" works in one breath.
             voice.listenForCommand(if (followUp) FOLLOW_UP_MS else 7000) { text -> onHeard(text, followUp, interrupted) }
             if (promptIfQuiet) main.postDelayed({
                 // Not muted: if the user starts talking over it, nothing is lost (a stray "yes" is stripped).
@@ -614,7 +614,7 @@ class JarvisService : Service() {
      * make a following chat question wait. Never starts the server.
      */
     private fun warmLocalModel() {
-        // Loading it on every "Hey Jarvis" took memory and time even when the cloud model was going to answer.
+        // Loading it on every "Hey Asta" took memory and time even when the cloud model was going to answer.
         if (settings.aiMode == AiMode.ONLINE || !aiRouter.localFirst()) return
         // The on-device model: bring it up now if it was stopped, then warm it. Starting is safe to ask for repeatedly.
         if (settings.embeddedRuntimeEnabled && runtime.isSupported() && runtime.hasModel() && !prestarting) {
@@ -847,6 +847,35 @@ class JarvisService : Service() {
             return
         }
 
+        // Music player in the island.
+        val musicReply = if (locked) null else com.jarvis.assistant.ui.MusiqueIle.handle(this, task)
+        if (musicReply != null) {
+            deliver(task, id, AgentResult(musicReply.first, musicReply.second), false, "instant")
+            if (com.jarvis.assistant.ui.MusiqueIle.active) JarvisAccessibilityService.instance?.island?.showMusic()
+            return
+        }
+
+        // Photo window in the island.
+        val photoOrder = com.jarvis.assistant.ui.PhotosIle.parse(task)
+        if (photoOrder != null) {
+            val window = JarvisAccessibilityService.instance?.island
+            val reply = when {
+                locked -> false to "Déverrouillez d’abord le téléphone."
+                window == null -> false to "Activez le contrôle du téléphone pour afficher l’îlot."
+                photoOrder.close -> { window.closePhotos(); true to "Photos fermées." }
+                !com.jarvis.assistant.ui.PhotosIle.allowed(this) -> false to "Ouvrez Asta et autorisez l’accès aux photos."
+                else -> {
+                    val found = com.jarvis.assistant.ui.PhotosIle.latest(this, photoOrder.days)
+                    if (found.isEmpty()) false to "Je ne trouve aucune photo."
+                    else { window.showPhotos(found); true to "Voici vos photos." }
+                }
+            }
+            deliver(task, id, AgentResult(reply.first, reply.second), false, "instant")
+            // The result must not replace the window that was just opened.
+            if (reply.first && !photoOrder.close) window?.showPhotos(com.jarvis.assistant.ui.PhotosIle.latest(this, photoOrder.days))
+            return
+        }
+
         // Instant paths first: what the user is teaching Jarvis, then simple phone commands. No language model involved,
         // so they work offline and finish in milliseconds.
         if (memoryIntent != null || fast != null) {
@@ -1070,7 +1099,7 @@ class JarvisService : Service() {
         return conversation.toList()
     }
 
-    /** Goes back to waiting for "Hey Jarvis" (loading any models downloaded since). */
+    /** Goes back to waiting for "Hey Asta" (loading any models downloaded since). */
     private fun resumeListening() {
         if (destroyed || !settings.switchedOn || state != State.IDLE) return
         voice.echoCancellation = settings.interruptByTalking
@@ -1199,7 +1228,7 @@ class JarvisService : Service() {
     private fun update(message: String) {
         val text = if (locked) "Unlock to view Asta" else message
         status = text
-        if (state == State.WORKING && !text.startsWith("Working on:")) island { it.status(text) }
+        if (state == State.WORKING && !text.startsWith("Working on:")) island { it.status(NotifFr.fr(text)) }
         phase = when (state) {
             State.IDLE -> Phase.IDLE
             State.LISTENING_COMMAND -> Phase.LISTENING
@@ -1223,23 +1252,23 @@ class JarvisService : Service() {
             .setSmallIcon(R.drawable.ic_stat_jarvis)
             .setContentTitle("Asta")
             .setVisibility(NotificationCompat.VISIBILITY_SECRET)
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentText(NotifFr.fr(text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(NotifFr.fr(text)))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(open)
             // Android shows three buttons at most: Talk when idle, Stop task while busy, then the island switch and Turn off.
             .apply {
-                if (state == State.IDLE) addAction(0, getString(R.string.talk), action(ACTION_LISTEN, 1))
-                else addAction(0, getString(R.string.notif_stop_task), action(ACTION_STOP_TASK, 2))
+                if (state == State.IDLE) addAction(0, "Parler", action(ACTION_LISTEN, 1))
+                else addAction(0, "Arrêter la tâche", action(ACTION_STOP_TASK, 2))
             }
-            .addAction(0, getString(if (settings.showIsland) R.string.notif_hide_island else R.string.notif_show_island), action(ACTION_TOGGLE_ISLAND, 4))
-            .addAction(0, getString(R.string.turn_off), action(ACTION_SHUTDOWN, 3))
+            .addAction(0, if (settings.showIsland) "Masquer l’îlot" else "Afficher l’îlot", action(ACTION_TOGGLE_ISLAND, 4))
+            .addAction(0, "Désactiver", action(ACTION_SHUTDOWN, 3))
             .build()
     }
 
     companion object {
-        private const val UNLOCK_PROMPT = "Please unlock your phone to continue."
+        private const val UNLOCK_PROMPT = "Veuillez déverrouiller votre téléphone."
         private const val TAG = "JarvisService"
         private const val CHANNEL = "jarvis"
         private const val NOTIFICATION_ID = 1

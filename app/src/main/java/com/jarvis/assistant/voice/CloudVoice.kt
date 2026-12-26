@@ -250,6 +250,6 @@ class CloudVoice(client: OkHttpClient = OkHttpClient()) {
         }
         private const val TAG = "CloudVoice"
         /** How gpt-4o voices are asked to sound. */
-        const val JARVIS_STYLE = "Speak like a calm, composed British butler: warm, clear and concise, with a hint of dry wit."
+        const val JARVIS_STYLE = "Speak like Asta, a calm, friendly assistant: warm, clear and concise, with a hint of dry wit."
     }
 }

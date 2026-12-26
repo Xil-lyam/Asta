@@ -20,20 +20,20 @@
                     android:inputType="textMultiLine|textCapSentences" android:importantForAutofill="no" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <Button android:id="@+id/read" style="@style/Widget.Material3.Button.OutlinedButton"
+            <Button android:id="@+id/read" style="@style/Jarvis.Glass.Outlined"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="12dp" android:text="@string/share_read" app:icon="@drawable/ic_voice" />
-            <Button android:id="@+id/summarize" style="@style/Widget.Material3.Button.OutlinedButton"
+            <Button android:id="@+id/summarize" style="@style/Jarvis.Glass.Outlined"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/share_summarize" />
-            <Button android:id="@+id/reply" style="@style/Widget.Material3.Button.OutlinedButton"
+            <Button android:id="@+id/reply" style="@style/Jarvis.Glass.Outlined"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/share_reply" />
 
-            <Button android:id="@+id/createEvent" style="@style/Widget.Material3.Button.OutlinedButton"
+            <Button android:id="@+id/createEvent" style="@style/Jarvis.Glass.Outlined"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/plan_create" />
 
             <TextView android:id="@+id/status" style="@style/Jarvis.Body" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite" />
-            <Button android:id="@+id/stop" style="@style/Widget.Material3.Button.TextButton"
+            <Button android:id="@+id/stop" style="@style/Jarvis.Glass.Text"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="@string/stop" android:visibility="gone" />
 
@@ -45,7 +45,7 @@
                     android:inputType="textMultiLine|textCapSentences" android:importantForAutofill="no"
                     android:saveEnabled="false" android:gravity="top|start" />
             </com.google.android.material.textfield.TextInputLayout>
-            <Button android:id="@+id/copy" style="@style/Widget.Material3.Button.TextButton"
+            <Button android:id="@+id/copy" style="@style/Jarvis.Glass.Text"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="@string/share_copy" android:visibility="gone" />
         </LinearLayout>

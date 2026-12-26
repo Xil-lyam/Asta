@@ -168,7 +168,7 @@ class RealEngineTest {
     @Test
     fun oneBreathCommandIsHeardAndStarted() {
         installAll()
-        playIntoMic(silence(1.5), say("Hey Jarvis, send my wife a message on WhatsApp and tell her I love her."), silence(6.0))
+        playIntoMic(silence(1.5), say("Hey Asta, send my wife a message on WhatsApp and tell her I love her."), silence(6.0))
         val started = runService(40_000) { JarvisService.lastTask != null }
         assertTrue("command reached the agent: ${JarvisService.lastTask}", started)
         val task = JarvisService.lastTask!!.lowercase()
@@ -179,7 +179,7 @@ class RealEngineTest {
     @Test
     fun pauseAfterWakeWordStillGetsTheCommand() {
         installAll()
-        playIntoMic(silence(1.0), say("Hey Jarvis."), silence(2.5), say("Turn on the flashlight."), silence(6.0))
+        playIntoMic(silence(1.0), say("Hey Asta."), silence(2.5), say("Turn on the flashlight."), silence(6.0))
         assertTrue(runService(40_000) { JarvisService.lastTask != null })
         assertTrue(JarvisService.lastTask!!, "turn on the flashlight" in JarvisService.lastTask!!.lowercase())
     }
@@ -188,7 +188,7 @@ class RealEngineTest {
     fun aRequestWithSeveralStepsAndPausesIsHeardWhole() {
         installAll()
         // Before: "open YouTube" was acted on 0.8 s into the first pause and the rest became a new task.
-        playIntoMic(silence(1.0), say("Hey Jarvis, open YouTube."), silence(1.3), say("Search for a CCNA one course,"),
+        playIntoMic(silence(1.0), say("Hey Asta, open YouTube."), silence(1.3), say("Search for a CCNA one course,"),
             silence(1.0), say("and open the first video."), silence(8.0))
         assertTrue(runService(60_000) { JarvisService.lastTask != null })
         val task = JarvisService.lastTask!!.lowercase()
@@ -198,7 +198,7 @@ class RealEngineTest {
     @Test
     fun aSentenceStoppingOnAndWaitsForTheRest() {
         installAll()
-        playIntoMic(silence(1.0), say("Hey Jarvis, turn on the flashlight and"), silence(2.6), say("set a timer for five minutes."), silence(8.0))
+        playIntoMic(silence(1.0), say("Hey Asta, turn on the flashlight and"), silence(2.6), say("set a timer for five minutes."), silence(8.0))
         assertTrue(runService(60_000) { JarvisService.lastTask != null })
         val task = JarvisService.lastTask!!.lowercase()
         assertTrue(task, "flash" in task && "timer" in task)
@@ -212,7 +212,7 @@ class RealEngineTest {
             // The sample count is shared with earlier tests; a new utterance starts it again from zero.
             var prev = Kokoro.lastSamplesPlayed
             var fresh = prev == 0L
-            playIntoMic(silence(1.0), say("Hey Jarvis, what time is it?"), silence(12.0))
+            playIntoMic(silence(1.0), say("Hey Asta, what time is it?"), silence(12.0))
             // Before: every reply was dropped while the phone was locked, even the time.
             val spoke = runService(60_000) {
                 val now = Kokoro.lastSamplesPlayed
@@ -230,7 +230,7 @@ class RealEngineTest {
     @Test
     fun saysSorryWhenNothingFollowsTheWakeWord() {
         installAll()
-        playIntoMic(silence(1.0), say("Hey Jarvis."), silence(14.0))
+        playIntoMic(silence(1.0), say("Hey Asta."), silence(14.0))
         assertTrue(runService(40_000) { JarvisService.status == "Didn't catch that" })
         assertTrue("no task started", JarvisService.lastTask == null)
     }
@@ -543,7 +543,7 @@ class RealEngineTest {
         val controller = Robolectric.buildService(JarvisService::class.java).create().startCommand(0, 1)
         try {
             assertTrue(waitFor(30_000) { JarvisService.status.startsWith("Say") })
-            speakIntoMic(say("Hey Jarvis, turn on the flashlight."))
+            speakIntoMic(say("Hey Asta, turn on the flashlight."))
             assertTrue(waitFor(30_000) { JarvisService.lastTask != null })
             // No phone control in tests, so the task ends straight away with a spoken explanation.
             assertTrue(waitFor(60_000) { JarvisService.lastResult != null })
@@ -569,7 +569,7 @@ class RealEngineTest {
         val controller = Robolectric.buildService(JarvisService::class.java).create().startCommand(0, 1)
         try {
             assertTrue(waitFor(30_000) { JarvisService.status.startsWith("Say") })
-            speakIntoMic(say("Hey Jarvis, turn on the flashlight."))
+            speakIntoMic(say("Hey Asta, turn on the flashlight."))
             assertTrue(waitFor(60_000) { JarvisService.lastResult != null })
             // Jarvis is now saying the result; interrupt it straight away.
             speakIntoMic(say("Never mind, open the camera instead."))

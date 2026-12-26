@@ -5,9 +5,11 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Jarvis's voice: how it greets and what short acknowledgements it uses. Pure logic. */
+/** Asta's voice: how it greets and what short acknowledgements it uses. Pure logic. */
 object Persona {
     enum class Daypart(val word: String) { MORNING("morning"), AFTERNOON("afternoon"), EVENING("evening") }
+
+    private fun salut(part: Daypart) = if (part == Daypart.EVENING) "Bonsoir" else "Bonjour"
 
     fun daypart(hour: Int): Daypart = when (hour) {
         in 4..11 -> Daypart.MORNING
@@ -16,16 +18,16 @@ object Persona {
     }
 
     /** First wake of the day, when nothing has been asked yet. */
-    fun greeting(hour: Int): String = "Hello sir, good ${daypart(hour).word}. What's the task for today?"
+    fun greeting(hour: Int): String = "${salut(daypart(hour))}. Comment puis-je vous aider ?"
 
     /** First wake of the day, when a command came with it: the greeting is folded into the reply. */
-    fun greetingPrefix(hour: Int): String = "Good ${daypart(hour).word}, sir."
+    fun greetingPrefix(hour: Int): String = "${salut(daypart(hour))}."
 
     /** All three greetings, so the voice can pre-render them and speak them with no delay. */
-    val ALL_GREETINGS: List<String> = Daypart.entries.map { "Hello sir, good ${it.word}. What's the task for today?" }
+    val ALL_GREETINGS: List<String> = Daypart.entries.map { "${salut(it)}. Comment puis-je vous aider ?" }
 
     /** Short acknowledgements for slow requests. Never used for instant commands. */
-    val ACKNOWLEDGEMENTS = listOf("One moment.", "Let me check.", "Working on it.", "Give me a second.")
+    val ACKNOWLEDGEMENTS = listOf("Un instant.", "Je vérifie.", "Je m’en occupe.", "Une seconde.")
 
     /** Picks an acknowledgement, never the same one twice in a row. */
     class AckPicker(private val random: java.util.Random = java.util.Random()) {

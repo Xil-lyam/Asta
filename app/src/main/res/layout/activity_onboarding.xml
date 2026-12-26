@@ -11,6 +11,7 @@
     android:paddingBottom="20dp">
 
     <LinearLayout
+        android:animateLayoutChanges="true"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -86,7 +87,7 @@
                 android:lineSpacingExtra="4dp"
                 android:textColor="@color/text_dim"
                 android:textSize="15sp"
-                tools:text="Asta needs the microphone to hear “Hey Jarvis” and your commands." />
+                tools:text="Asta needs the microphone to hear “Hey Asta” and your commands." />
 
             <LinearLayout
                 android:id="@+id/stepExtra"
@@ -123,7 +124,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/skipButton"
-        style="@style/Widget.Material3.Button.TextButton"
+        style="@style/Jarvis.Glass.Text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"

@@ -9,7 +9,7 @@ import kotlin.math.tanh
  * The plain recognition microphone has no volume control of its own: someone speaking normally a
  * metre away arrives 20 to 30 dB quieter than the speech the models were trained on, and only a
  * shout is loud enough. So the gain rests as high as the room's background noise allows, which
- * means a quiet "Hey Jarvis" is already lifted from its first sound, and it is turned down at
+ * means a quiet "Hey Asta" is already lifted from its first sound, and it is turned down at
  * once when something loud arrives.
  *
  * Feed it the microphone in order, one block at a time, from one thread.
