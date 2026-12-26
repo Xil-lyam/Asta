@@ -141,6 +141,7 @@
             android:visibility="gone">
 
             <LinearLayout
+                android:orientation="horizontal"
                 android:id="@+id/expPhotos"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
