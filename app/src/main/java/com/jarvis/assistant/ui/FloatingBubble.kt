@@ -203,13 +203,13 @@ class FloatingBubble(private val service: AccessibilityService) {
         }
     }
 
-    /** The orb itself: a soft blue sphere that breathes while Jarvis listens and turns grey when it is off. */
+    /** The bubble itself: the launcher icon's night glass with its dot and voice bars, dimmed while Asta is off. */
     class OrbView(context: Context) : View(context) {
         var mode: Phase = Phase.IDLE
             set(value) { if (field != value) { field = value; invalidate() } }
 
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
         private val start = SystemClock.uptimeMillis()
 
         override fun onDraw(canvas: Canvas) {
@@ -219,30 +219,33 @@ class FloatingBubble(private val service: AccessibilityService) {
             val listening = mode == Phase.LISTENING
             val t = (SystemClock.uptimeMillis() - start) / 1000f
             val pulse = if (listening) (sin(t * 5f) + 1f) / 2f else 0f
-            val r = full * (0.72f + 0.05f * pulse)
+            val r = full * (0.76f + 0.04f * pulse)
             val off = mode == Phase.OFF
 
             // Shadow, so it stands out on light and dark wallpapers alike.
-            paint.shader = RadialGradient(cx, cy + r * 0.12f, r * 1.3f, intArrayOf(0x55000000, 0x00000000), floatArrayOf(0.6f, 1f), Shader.TileMode.CLAMP)
+            paint.shader = RadialGradient(cx, cy + r * 0.12f, r * 1.3f, intArrayOf(0x66000000, 0x00000000), floatArrayOf(0.6f, 1f), Shader.TileMode.CLAMP)
             canvas.drawCircle(cx, cy + r * 0.12f, r * 1.3f, paint)
 
-            // The sphere: violet top-left to blue bottom-right.
-            val a = if (off) Color.rgb(150, 150, 158) else Color.rgb(120, 214, 255)
-            val b = if (off) Color.rgb(84, 84, 92) else Color.rgb(24, 76, 210)
-            paint.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, a, b, Shader.TileMode.CLAMP)
-            canvas.drawCircle(cx, cy, r, paint)
-
-            // Gloss highlight.
-            paint.shader = RadialGradient(cx - r * 0.35f, cy - r * 0.4f, r * 0.7f, intArrayOf(0x99FFFFFF.toInt(), 0x00FFFFFF), null, Shader.TileMode.CLAMP)
+            // Night-blue glass.
+            paint.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, Color.rgb(28, 66, 140), Color.rgb(5, 9, 28), Shader.TileMode.CLAMP)
             canvas.drawCircle(cx, cy, r, paint)
             paint.shader = null
+            line.strokeWidth = r * 0.05f
+            line.color = Color.argb(if (off) 80 else 150, 214, 235, 255)
+            canvas.drawCircle(cx, cy, r - line.strokeWidth / 2, line)
 
-            if (listening) {
-                halo.strokeWidth = full * 0.06f
-                halo.color = Color.argb((140 * (1f - pulse)).toInt() + 60, 170, 160, 255)
-                canvas.drawCircle(cx, cy, r + full * (0.08f + 0.12f * pulse), halo)
-                postInvalidateOnAnimation()
+            // The island's dot and voice bars; the bars move while listening.
+            val u = r / 31f
+            paint.color = if (off) Color.argb(130, 140, 196, 255) else Color.rgb(140, 196, 255)
+            canvas.drawCircle(cx - 15f * u, cy, 7f * u, paint)
+            line.strokeWidth = 3.5f * u
+            line.color = Color.argb(if (off) 130 else 255, 244, 247, 255)
+            for ((i, half) in floatArrayOf(4f, 9f, 6f, 2f).withIndex()) {
+                val h = half * u * if (listening) 0.6f + 0.6f * abs(sin(t * 6f + i)) else 1f
+                val x = cx + (-1f + 7f * i) * u
+                canvas.drawLine(x, cy - h, x, cy + h, line)
             }
+            if (listening) postInvalidateOnAnimation()
         }
     }
 
