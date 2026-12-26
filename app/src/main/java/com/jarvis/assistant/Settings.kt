@@ -29,7 +29,7 @@ val PROVIDERS = listOf(
     ProviderPreset("openrouter", "OpenRouter", ApiKind.OPENAI_COMPATIBLE, "https://openrouter.ai/api/v1", "anthropic/claude-opus-5-5", true),
     // "auto": Jarvis picks the newest supported Gemini model for the key (see GeminiModels); a model ID can still be typed.
     ProviderPreset("gemini", "Google Gemini", ApiKind.OPENAI_COMPATIBLE, "https://generativelanguage.googleapis.com/v1beta/openai", "auto", true),
-    ProviderPreset("groq", "Groq", ApiKind.OPENAI_COMPATIBLE, "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile", true),
+    ProviderPreset("groq", "Groq", ApiKind.OPENAI_COMPATIBLE, "https://api.groq.com/openai/v1", "openai/gpt-oss-120b", true),
     ProviderPreset("custom", "Custom (OpenAI-compatible)", ApiKind.OPENAI_COMPATIBLE, "https://localhost:8080/v1", "", false),
 )
 
@@ -160,7 +160,15 @@ class Settings(context: Context) {
     fun profiles(): List<ModelProfile> {
         migrateLegacyProvider()
         val arr = JSONArray(prefs.getString("profiles", "[]"))
-        return (0 until arr.length()).map { ModelProfile.fromJson(arr.getJSONObject(it)) }
+        return (0 until arr.length()).map { ModelProfile.fromJson(arr.getJSONObject(it)) }.map {
+            // Groq retired these for free and developer keys on 16 August 2026.
+            val replacement = if (it.providerId != "groq") null else when (it.model) {
+                "llama-3.3-70b-versatile" -> "openai/gpt-oss-120b"
+                "llama-3.1-8b-instant" -> "openai/gpt-oss-20b"
+                else -> null
+            }
+            if (replacement == null) it else it.copy(model = replacement)
+        }
     }
 
     var primaryId: String?

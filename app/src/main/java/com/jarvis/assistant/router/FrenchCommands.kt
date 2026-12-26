@@ -30,7 +30,14 @@ object FrenchCommands {
     )
     private val OPEN = r("(?:ouvre|lance|demarre) (.+)")
 
+    // Matched on the raw sentence, so the routine's name keeps its accents.
+    private val RUN_ROUTINE = Regex(
+        "^\\s*(?:(?:hey )?asta[, ]+)?(?:lance|lancer|démarre|demarre|exécute|execute)\\s+(?:la\\s+)?routine\\s+(.+?)[\\s.!]*$",
+        RegexOption.IGNORE_CASE,
+    )
+
     fun toEnglish(raw: String): String {
+        RUN_ROUTINE.matchEntire(raw)?.let { return "run routine " + it.groupValues[1] }
         val t = Normalizer.normalize(raw.lowercase(), Normalizer.Form.NFD)
             .replace(Regex("\\p{Mn}+"), "")
             .replace(Regex("[^a-z0-9]+"), " ").trim()
