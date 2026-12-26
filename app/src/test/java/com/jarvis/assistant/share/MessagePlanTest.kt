@@ -47,4 +47,18 @@ class MessagePlanTest {
         assertNull(plan("Call 2026-12-04 at 9 pm EST").time)
         assertNull(plan("No schedule mentioned").date)
     }
+
+    @Test fun readsFrenchInvitations() {
+        val event = plan("Dîner vendredi à 19h30 chez Paul, apporte le vin.")
+        assertEquals("Dîner", event.title)
+        assertEquals("Paul", event.location)
+        assertEquals("le vin", event.packing)
+        assertEquals(monday.plusDays(4), event.date)
+        assertEquals(LocalTime.of(19, 30), event.time)
+        assertEquals(monday.plusDays(1), plan("Réunion demain à midi").date)
+        assertEquals(LocalTime.NOON, plan("Réunion demain à midi").time)
+        assertEquals(LocalDate.of(2026, 12, 25), plan("Repas le 25 décembre à 8h du soir").date)
+        assertEquals(LocalTime.of(20, 0), plan("Repas le 25 décembre à 8h du soir").time)
+        assertEquals(LocalTime.of(14, 0), plan("Le match est demain à 14 h").time)
+    }
 }
