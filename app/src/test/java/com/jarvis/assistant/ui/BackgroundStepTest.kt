@@ -22,7 +22,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 
-/** Regression tests for getting stuck on the "Stay awake for you" step. */
+/** Regression tests for getting stuck on the a.getString(com.jarvis.assistant.R.string.ob_bg_title) step. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class BackgroundStepTest {
@@ -52,7 +52,7 @@ class BackgroundStepTest {
                 // Microphone is granted, so it auto-advances; phone control isn't, so skip it.
                 shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2))
                 a.findViewById<View>(R.id.skipButton).performClick()
-                assertEquals("Stay awake for you", title.text)
+                assertEquals(a.getString(com.jarvis.assistant.R.string.ob_bg_title), title.text)
 
                 primary.performClick() // ALLOW
                 assertEquals(ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, shadowOf(a).nextStartedActivity.action)
@@ -63,9 +63,9 @@ class BackgroundStepTest {
             scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
             scenario.onActivity { a ->
                 val primary = a.findViewById<TextView>(R.id.primaryButton)
-                assertEquals("Continue anyway", primary.text.toString())
+                assertEquals(a.getString(com.jarvis.assistant.R.string.continue_anyway), primary.text.toString())
                 primary.performClick()
-                assertEquals("Ears and a voice", a.findViewById<TextView>(R.id.stepTitle).text)
+                assertEquals(a.getString(com.jarvis.assistant.R.string.ob_dl_title), a.findViewById<TextView>(R.id.stepTitle).text)
             }
         }
     }

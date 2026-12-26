@@ -45,10 +45,10 @@ class PlanReviewTest {
                 assertEquals(CalendarContract.Events.CONTENT_URI, event.data)
                 assertEquals("Dinner with Priya", event.getStringExtra(CalendarContract.Events.TITLE))
                 assertEquals("Cafe", event.getStringExtra(CalendarContract.Events.EVENT_LOCATION))
-                assertEquals("Bring the charger", event.getStringExtra(CalendarContract.Events.DESCRIPTION))
+                assertEquals("Apporter the charger", event.getStringExtra(CalendarContract.Events.DESCRIPTION))
                 review.findViewById<Button>(R.id.openReminder).performClick()
                 val reminder = shadowOf(a).nextStartedActivity
-                assertEquals("Bring the charger", reminder.getStringExtra(CalendarContract.Events.TITLE))
+                assertEquals("Apporter the charger", reminder.getStringExtra(CalendarContract.Events.TITLE))
                 assertEquals(30 * 60_000L, event.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, 0) -
                     reminder.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, 0))
             }
@@ -61,7 +61,7 @@ class PlanReviewTest {
                 a.findViewById<Button>(R.id.createEvent).performClick()
                 val review = dialog(a)
                 assertFalse(review.findViewById<Button>(R.id.openEvent).isEnabled)
-                assertTrue(review.findViewById<Button>(R.id.date).text.contains("Confirm date"))
+                assertTrue(review.findViewById<Button>(R.id.date).text.contains("Confirmer la date"))
                 assertTrue(review.findViewById<Button>(R.id.time).text.contains("at 7"))
                 assertNull(shadowOf(a).nextStartedActivity)
             }

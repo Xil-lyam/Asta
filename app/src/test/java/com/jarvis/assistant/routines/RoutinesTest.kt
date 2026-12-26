@@ -64,7 +64,7 @@ class RoutinesTest {
             if (step is RoutineStep.App) "Unavailable" else null
         }
         assertEquals(steps.take(2), seen)
-        assertTrue(paused.message.contains("Step 2 of 3"))
+        assertTrue(paused.message.contains("Étape 2 sur 3"))
         val rest = requireNotNull(paused.remaining)
         rest.execute(app, { false }) { _, _ -> error("Cancelled routine performed a step") }
         val done = rest.execute(app, { true }) { step, _ -> seen += step; null }
@@ -79,10 +79,10 @@ class RoutinesTest {
                 val root = activity.findViewById<ViewGroup>(R.id.content)
                 button(root, "Study time").performClick()
                 views(root).filterIsInstance<EditText>().single().setText("Reading")
-                button(root, "2. Start a timer for 25 min").performClick()
-                select("Move up")
-                assertTrue(button(root, "1. Start a timer for 25 min").isShown)
-                button(root, "Preview and save").performClick()
+                button(root, "2. Lancer un minuteur de 25 min").performClick()
+                select("Monter")
+                assertTrue(button(root, "1. Lancer un minuteur de 25 min").isShown)
+                button(root, "Aperçu et enregistrement").performClick()
                 pressDialogButton(AlertDialog.BUTTON_NEGATIVE)
                 assertEquals(Routine.study, store.all().single())
             }
@@ -90,15 +90,15 @@ class RoutinesTest {
             scenario.onActivity { activity ->
                 val root = activity.findViewById<ViewGroup>(R.id.content)
                 assertEquals("Reading", views(root).filterIsInstance<EditText>().single().text.toString())
-                button(root, "Preview and save").performClick()
+                button(root, "Aperçu et enregistrement").performClick()
                 pressDialogButton(AlertDialog.BUTTON_POSITIVE)
                 assertEquals(listOf(RoutineStep.Timer(25), RoutineStep.Volume(20)), store.all().single().steps)
-                button(root, "Create your own").performClick()
+                button(root, "Créer la vôtre").performClick()
                 views(root).filterIsInstance<EditText>().single().setText("Tea break")
-                button(root, "Add action").performClick()
-                select("Timer (minutes)")
+                button(root, "Ajouter une action").performClick()
+                select("Minuteur (minutes)")
                 pressDialogButton(AlertDialog.BUTTON_POSITIVE)
-                button(root, "Preview and save").performClick()
+                button(root, "Aperçu et enregistrement").performClick()
                 pressDialogButton(AlertDialog.BUTTON_POSITIVE)
                 assertEquals(listOf(RoutineStep.Timer(25)), store.all().last().steps)
             }
@@ -121,28 +121,28 @@ class RoutinesTest {
                 service.onStartCommand(Intent().setAction(JarvisService.ACTION_RUN).putExtra(JarvisService.EXTRA_TASK, task), 0, 1)
             }
             request("FOCUS time!")
-            until { JarvisService.lastResult?.contains("continue routine") == true }
+            until { JarvisService.lastResult?.contains("continuer la routine") == true }
             assertEquals(0, audio.getStreamVolume(stream))
-            request("continue routine")
-            until { JarvisService.lastResult?.contains("Skipped 1 step") == true }
+            request("continuer la routine")
+            until { JarvisService.lastResult?.contains("1 étape ignorée") == true }
             assertEquals(audio.getStreamMaxVolume(stream), audio.getStreamVolume(stream))
             request("run routine focus time")
-            until { JarvisService.lastResult?.contains("continue routine") == true }
+            until { JarvisService.lastResult?.contains("continuer la routine") == true }
             audio.setStreamVolume(stream, 0, 0)
             service.onStartCommand(Intent().setAction(JarvisService.ACTION_STOP_TASK), 0, 2)
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
             request("continue routine")
-            until { JarvisService.lastResult?.contains("no paused routine") == true }
+            until { JarvisService.lastResult?.contains("Aucune routine en pause") == true }
             assertEquals(0, audio.getStreamVolume(stream))
             request("run routine focus time")
-            until { JarvisService.lastResult?.contains("continue routine") == true }
+            until { JarvisService.lastResult?.contains("continuer la routine") == true }
             val keyguard = shadowOf(app.getSystemService(KeyguardManager::class.java))
             keyguard.setKeyguardLocked(true)
             app.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF))
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
             keyguard.setKeyguardLocked(false)
             request("continue routine")
-            until { JarvisService.lastResult?.contains("no paused routine") == true }
+            until { JarvisService.lastResult?.contains("Aucune routine en pause") == true }
             assertEquals(0, audio.getStreamVolume(stream))
         } finally { controller.destroy() }
     }

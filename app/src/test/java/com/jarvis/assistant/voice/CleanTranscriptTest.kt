@@ -10,10 +10,10 @@ class CleanTranscriptTest {
 
     @Test fun stripsWakeWordVariants() {
         assertEquals("Send my wife a message", c("hey asta send my wife a message"))
-        assertEquals("Turn on the flashlight", c("Page Arvis turn on the flashlight"))
+        assertEquals("Turn on the flashlight", c("hey astra turn on the flashlight"))
         assertEquals("Open YouTube", c("Asta, open YouTube"))
-        assertEquals("Call mum", c("okay hey jar vis call mum"))
-        assertEquals("", c("Hey Jervis."))
+        assertEquals("Call mum", c("okay hey as ta call mum"))
+        assertEquals("", c("Hey Hasta."))
     }
 
     @Test fun stripsOnlyTheDetectedCustomPhraseAtTheStart() {

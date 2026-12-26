@@ -32,16 +32,16 @@ class IslandToggleTest {
         val controller = Robolectric.buildService(JarvisService::class.java).create()
         try {
             controller.get().onStartCommand(Intent(JarvisService.ACTION_WAKE_SETTINGS), 0, 1)
-            assertTrue(buttons().toString(), "Hide island" in buttons())
+            assertTrue(buttons().toString(), "Masquer l’îlot" in buttons())
             assertEquals("three buttons at most", 3, buttons().size)
 
             controller.get().onStartCommand(Intent(JarvisService.ACTION_TOGGLE_ISLAND), 0, 2)
             assertFalse(settings.showIsland)
-            assertTrue(buttons().toString(), "Show island" in buttons())
+            assertTrue(buttons().toString(), "Afficher l’îlot" in buttons())
 
             controller.get().onStartCommand(Intent(JarvisService.ACTION_TOGGLE_ISLAND), 0, 3)
             assertTrue(settings.showIsland)
-            assertTrue(buttons().toString(), "Hide island" in buttons())
+            assertTrue(buttons().toString(), "Masquer l’îlot" in buttons())
         } finally {
             controller.destroy()
         }

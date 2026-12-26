@@ -45,7 +45,7 @@ class TaskIslandTest {
         island.listening({ heard }, { 0.6f })
         val pill = views(service).single()
         idle(600)
-        assertEquals("Listening…", text(pill, R.id.islandText))
+        assertEquals("Écoute…", text(pill, R.id.islandText))
         snapshot(pill, "island_listening.png")
         heard = "Send my wife a message"
         pill.invalidate(); pill.draw(Canvas(Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888))) // one frame
@@ -81,7 +81,7 @@ class TaskIslandTest {
         idle(800)
         assertTrue(island.expanded)
         assertEquals(View.VISIBLE, root.findViewById<View>(R.id.expanded).visibility)
-        assertEquals("Stop", text(root, R.id.expPrimary))
+        assertEquals("Arrêter", text(root, R.id.expPrimary))
         assertEquals("Send my wife a message on WhatsApp and tell her I love her", text(root, R.id.expTask))
         snapshot(root, "island_expanded.png")
 
@@ -110,7 +110,7 @@ class TaskIslandTest {
         idle(600)
         root.findViewById<View>(R.id.compact).performClick()
         idle(800)
-        assertEquals("Cancel", text(root, R.id.expPrimary))
+        assertEquals("Annuler", text(root, R.id.expPrimary))
         var cancelled = false
         island.onStop = { cancelled = true }
         root.findViewById<View>(R.id.expPrimary).performClick()

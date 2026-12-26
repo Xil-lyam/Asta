@@ -40,7 +40,7 @@ class TaskReplayTest {
                 val prev = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
                 assertFalse(prev.isEnabled)
                 next.performClick()
-                assertEquals("Step 2 of 3\n\nOpened Maps.", message(dialog))
+                assertEquals("Étape 2 sur 3\n\nOpened Maps.", message(dialog))
                 next.performClick()
                 assertFalse(next.isEnabled)
                 prev.performClick()
@@ -50,7 +50,7 @@ class TaskReplayTest {
                 val replay = activity.supportFragmentManager.findFragmentByTag("replay") as TaskReplayDialog
                 val dialog = replay.requireDialog() as AlertDialog
                 awaitSteps(dialog)
-                assertEquals("Step 2 of 3\n\nOpened Maps.", message(dialog))
+                assertEquals("Étape 2 sur 3\n\nOpened Maps.", message(dialog))
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick()
                 assertFalse(dialog.getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled)
                 assertEquals(1, store.history().size)
@@ -62,10 +62,10 @@ class TaskReplayTest {
 
     private fun awaitSteps(dialog: AlertDialog) {
         val end = System.nanoTime() + 5_000_000_000L
-        while (message(dialog) == "Loading steps…" && System.nanoTime() < end) {
+        while (message(dialog) == "Chargement des étapes…" && System.nanoTime() < end) {
             shadowOf(Looper.getMainLooper()).idle()
             Thread.sleep(10)
         }
-        assertTrue(message(dialog), message(dialog).startsWith("Step "))
+        assertTrue(message(dialog), message(dialog).startsWith("Étape "))
     }
 }
