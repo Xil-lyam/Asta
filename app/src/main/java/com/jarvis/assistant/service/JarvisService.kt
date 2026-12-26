@@ -465,7 +465,7 @@ class JarvisService : Service() {
     private fun wakePrompt(): String = greeting.takeGreeting() ?: if (settings.speechLanguage == "fr") "Oui ?" else "Yes?"
 
     /** Offline English recognition, unless the user chose Hindi/Hinglish (then Google's recognizer is used). */
-    private val useOfflineAsr get() = voice.canTranscribe && settings.speechLanguage == "en"
+    private val useOfflineAsr get() = voice.canTranscribe && (settings.speechLanguage == "en" || settings.speechLanguage == "fr")
 
     private fun googleLanguage(): String = ReplyLanguage.recognizerTag(settings.speechLanguage)
 

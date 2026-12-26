@@ -30,6 +30,7 @@ import com.jarvis.assistant.voice.Kokoro
 import com.jarvis.assistant.voice.ModelDownloader
 import com.jarvis.assistant.voice.SpeechModel
 import com.jarvis.assistant.voice.WakeModel
+import com.jarvis.assistant.voice.WhisperModel
 
 /** The things Jarvis needs before it can work, shared by onboarding, home and settings. */
 object Setup {
@@ -59,7 +60,8 @@ object Setup {
         Item.PHONE_CONTROL -> isAccessibilityEnabled(context)
         Item.BACKGROUND -> context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
         Item.WAKE_WORD -> WakeModel.isInstalled(context)
-        Item.SPEECH -> SpeechModel.isInstalled(context)
+        Item.SPEECH -> if (com.jarvis.assistant.Settings(context).speechLanguage == "fr") WhisperModel.isInstalled(context)
+            else SpeechModel.isInstalled(context)
         Item.VOICE -> Kokoro.isInstalled(context)
     }
 
@@ -150,7 +152,8 @@ object Downloads {
             val error = try {
                 when (item) {
                     Setup.Item.VOICE -> ModelDownloader.downloadKokoro(context, report)
-                    Setup.Item.SPEECH -> ModelDownloader.downloadSpeech(context, report)
+                    Setup.Item.SPEECH -> if (com.jarvis.assistant.Settings(context).speechLanguage == "fr") ModelDownloader.downloadWhisper(context, report)
+                        else ModelDownloader.downloadSpeech(context, report)
                     else -> ModelDownloader.downloadWakeWord(context, report)
                 }
                 null

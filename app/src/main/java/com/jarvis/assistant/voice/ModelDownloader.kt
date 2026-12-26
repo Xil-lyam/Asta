@@ -25,6 +25,11 @@ object ModelDownloader {
         prune(SpeechModel.dir(context), SpeechModel.KEEP_FILES)
     }
 
+    fun downloadWhisper(context: Context, progress: (Int) -> Unit) {
+        download(context, WhisperModel.URL, WhisperModel.dir(context), progress, ::openTarBz2)
+        prune(WhisperModel.dir(context), WhisperModel.KEEP_FILES)
+    }
+
     /** Deletes everything in [dir] except [keep] (sample audio, unused model variants). */
     internal fun prune(dir: File, keep: Set<String>) =
         dir.walkBottomUp().filter { it != dir && it.name !in keep }.forEach { it.delete() }

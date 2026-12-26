@@ -17,6 +17,10 @@ import com.k2fsa.sherpa.onnx.EndpointRule
 import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.KeywordSpotter
 import com.k2fsa.sherpa.onnx.KeywordSpotterConfig
+import com.k2fsa.sherpa.onnx.OfflineModelConfig
+import com.k2fsa.sherpa.onnx.OfflineRecognizer
+import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
+import com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig
 import com.k2fsa.sherpa.onnx.OnlineModelConfig
 import com.k2fsa.sherpa.onnx.OnlineRecognizer
 import com.k2fsa.sherpa.onnx.OnlineRecognizerConfig
@@ -47,6 +51,17 @@ object SpeechModel {
     fun isInstalled(context: Context) = KEEP_FILES.all { File(dir(context), it).exists() }
 }
 
+/** Offline French recognition for commands (Whisper base, int8 files only are kept). */
+object WhisperModel {
+    const val URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.tar.bz2"
+    const val ENCODER = "base-encoder.int8.onnx"
+    const val DECODER = "base-decoder.int8.onnx"
+    const val TOKENS = "base-tokens.txt"
+    val KEEP_FILES = setOf(ENCODER, DECODER, TOKENS)
+    fun dir(context: Context) = File(context.filesDir, "whisper")
+    fun isInstalled(context: Context) = KEEP_FILES.all { File(dir(context), it).exists() }
+}
+
 /**
  * Owns the microphone. Listens for the wake word, then transcribes the command from the same
  * audio stream, so nothing is lost between "Hey Asta" and what follows. Everything runs on
@@ -57,6 +72,9 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var spotter: KeywordSpotter? = null
     @Volatile private var recognizer: OnlineRecognizer? = null
+    @Volatile private var whisper: OfflineRecognizer? = null
+    private val whisperLock = Any()
+    private val french get() = com.jarvis.assistant.Settings(context).speechLanguage == "fr"
     @Volatile private var running = false
     /** Set by [release]; a model load still in progress must not bring the microphone back. */
     @Volatile private var released = false
@@ -130,7 +148,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
     // after it's said, so this is replayed into the transcriber to catch words said straight after it.
     private val recent = ArrayDeque<FloatArray>()
 
-    val canTranscribe get() = recognizer != null
+    val canTranscribe get() = if (french) whisper != null else recognizer != null
 
     /** Whether the microphone is open. */
     val isListening get() = running
@@ -216,10 +234,34 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                     errors += "Offline speech recognition couldn't start; using Google's instead."
                 }
             }
+            if (whisper == null && french && WhisperModel.isInstalled(context)) {
+                try {
+                    val dir = WhisperModel.dir(context)
+                    whisper = OfflineRecognizer(
+                        config = OfflineRecognizerConfig(
+                            featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
+                            modelConfig = OfflineModelConfig(
+                                whisper = OfflineWhisperModelConfig(
+                                    encoder = File(dir, WhisperModel.ENCODER).absolutePath,
+                                    decoder = File(dir, WhisperModel.DECODER).absolutePath,
+                                    language = "fr",
+                                    task = "transcribe",
+                                ),
+                                tokens = File(dir, WhisperModel.TOKENS).absolutePath,
+                                numThreads = 4,
+                            ),
+                        ),
+                    )
+                } catch (e: Throwable) {
+                    Log.e(TAG, "whisper failed to load", e)
+                    errors += "Whisper couldn't start; using Google's instead."
+                }
+            }
             if (released) {
                 // Turned off while loading: free what was just loaded and stay quiet.
                 spotter?.release(); spotter = null
                 recognizer?.release(); recognizer = null
+                synchronized(whisperLock) { whisper?.release(); whisper = null }
                 return@Thread
             }
             main.post { if (!released) ready(errors.firstOrNull()) }
@@ -228,7 +270,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
 
     /** Opens the microphone and starts listening (for the wake word, and for commands when asked). */
     fun start() {
-        if (released || running || (spotter == null && recognizer == null)) return
+        if (released || running || (spotter == null && recognizer == null && whisper == null)) return
         running = true
         val gen = ++generation
         thread = Thread({ loop(gen) }, "jarvis-mic").apply { start() }
@@ -248,6 +290,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         cancelCommand()
         spotter?.release(); spotter = null
         recognizer?.release(); recognizer = null
+        synchronized(whisperLock) { whisper?.release(); whisper = null }
     }
 
     /**
@@ -255,10 +298,11 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
      * within [silenceTimeoutMs]. Requires the speech model ([canTranscribe]).
      */
     fun listenForCommand(silenceTimeoutMs: Long = 7000, onResult: (String?) -> Unit) {
-        val asr = recognizer ?: run { onResult(null); return }
+        if (!canTranscribe) { onResult(null); return }
+        val stream = if (french) null else recognizer?.createStream("")
         synchronized(lock) {
             command?.stream?.release()
-            command = CommandSession(asr.createStream(""), silenceTimeoutMs, onResult, echoToStrip, capturedPhrase).apply {
+            command = CommandSession(stream, silenceTimeoutMs, onResult, echoToStrip, capturedPhrase).apply {
                 pending.addAll(afterWake) // replay what was said right after the wake word
             }
             afterWake.clear()
@@ -273,11 +317,14 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         synchronized(lock) { command?.stream?.release(); command = null; capturing = false; afterWake.clear(); echoToStrip = null; capturedPhrase = "" }
     }
 
-    private class CommandSession(val stream: OnlineStream, val silenceTimeoutMs: Long, val onResult: (String?) -> Unit, val echo: Set<String>?, val wakePhrase: String) {
+    private class CommandSession(val stream: OnlineStream?, val silenceTimeoutMs: Long, val onResult: (String?) -> Unit, val echo: Set<String>?, val wakePhrase: String) {
         val pending = ArrayList<FloatArray>()
         var text = ""
         var samples = 0L
         var lastChangeAt = 0L
+        /** Whisper only: the audio kept so far, and whether someone has spoken in it. */
+        val audio = ArrayList<FloatArray>()
+        var spoke = false
     }
 
     private enum class MicExit { STOPPED, NO_PERMISSION, FAILED, BLOCKED, RESTART }
@@ -440,7 +487,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                                 afterWake.clear()
                                 capturedPhrase = if (hit == "CUSTOM") phrase else ""
                                 afterWake.addAll(recent) // includes "Asta" itself; clean() strips it from the text
-                                capturing = recognizer != null
+                                capturing = canTranscribe
                             }
                             recent.clear()
                             speechSinceWake = false
@@ -491,6 +538,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             if (callback != null) main.post { callback(true) }
             return true
         }
+        if (french) return false // the streaming model is English
         val stream = echoStream ?: asr.createStream("").also { echoStream = it }
         stream.acceptWaveform(samples, SAMPLE_RATE)
         while (asr.isReady(stream)) asr.decode(stream)
@@ -529,12 +577,62 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         return false
     }
 
-    private fun feedCommand(session: CommandSession, samples: FloatArray) {
-        val asr = recognizer ?: return
-        session.stream.acceptWaveform(samples, SAMPLE_RATE)
-        while (asr.isReady(session.stream)) asr.decode(session.stream)
+    /** Whisper reads a whole sentence at once: keep the audio until the speaker stops, then transcribe it. */
+    private fun feedWhisper(session: CommandSession, samples: FloatArray) {
+        if (synchronized(lock) { command !== session }) return
+        session.audio.add(samples)
         session.samples += samples.size
-        val text = clean(stripEcho(asr.getResult(session.stream).text, session.echo), session.wakePhrase)
+        if (rms(samples) > maxOf(MIN_SPEECH_LEVEL, noiseFloor * gain * 3)) {
+            session.spoke = true
+            session.lastChangeAt = session.samples
+        }
+        val ms = { s: Long -> s * 1000 / SAMPLE_RATE }
+        val length = ms(session.audio.sumOf { it.size }.toLong())
+        val ended = session.spoke && (ms(session.samples - session.lastChangeAt) >= 1500 || length >= 28_000)
+        if (!ended) {
+            if (!session.spoke) {
+                if (ms(session.samples) >= session.silenceTimeoutMs) finishWhisper(session, null)
+                else while (session.audio.size > 20) session.audio.removeAt(0)
+            }
+            return
+        }
+        val all = FloatArray(session.audio.sumOf { it.size })
+        var at = 0
+        for (part in session.audio) { part.copyInto(all, at); at += part.size }
+        val heard = synchronized(whisperLock) {
+            val asr = whisper ?: return
+            val stream = asr.createStream()
+            try {
+                stream.acceptWaveform(all, SAMPLE_RATE)
+                asr.decode(stream)
+                asr.getResult(stream).text
+            } finally {
+                stream.release()
+            }
+        }
+        val text = clean(stripEcho(heard.trim(), session.echo), session.wakePhrase)
+            .replace(Regex("^(?i)oui[ ,.!?]*"), "").trim().replaceFirstChar { it.uppercase() }
+        // Only the wake word or "Oui ?" so far: keep waiting for the command.
+        if (text.none { it.isLetterOrDigit() } && ms(session.samples) < MAX_COMMAND_MS) {
+            session.audio.clear()
+            session.spoke = false
+            return
+        }
+        finishWhisper(session, text.ifBlank { null })
+    }
+
+    private fun finishWhisper(session: CommandSession, text: String?) {
+        val current = synchronized(lock) { (command === session).also { if (it) command = null } }
+        if (current) main.post { session.onResult(text) }
+    }
+
+    private fun feedCommand(session: CommandSession, samples: FloatArray) {
+        val stream = session.stream ?: return feedWhisper(session, samples)
+        val asr = recognizer ?: return
+        stream.acceptWaveform(samples, SAMPLE_RATE)
+        while (asr.isReady(stream)) asr.decode(stream)
+        session.samples += samples.size
+        val text = clean(stripEcho(asr.getResult(stream).text, session.echo), session.wakePhrase)
         if (text != session.text) {
             synchronized(lock) { session.text = text }
             session.lastChangeAt = session.samples
@@ -546,13 +644,13 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         val done = when {
             text.isEmpty() -> ms(session.samples) >= session.silenceTimeoutMs        // nobody spoke
             ms(session.samples) >= MAX_COMMAND_MS -> true
-            !continuing && asr.isEndpoint(session.stream) -> true                    // model heard the end
+            !continuing && asr.isEndpoint(stream) -> true                    // model heard the end
             quietFor >= silenceNeededMs(text) -> true                                // words stopped changing
             else -> false
         }
         if (!done) return
         synchronized(lock) { if (command === session) command = null }
-        session.stream.release()
+        stream.release()
         val result = text.ifEmpty { null }
         main.post { session.onResult(result) }
     }

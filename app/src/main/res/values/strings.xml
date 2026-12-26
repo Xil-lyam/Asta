@@ -209,7 +209,7 @@
     <string name="item_wake_title">Mot d’activation</string>
     <string name="item_wake_sub">Détecteur « Hey Asta » hors ligne · 17 Mo</string>
     <string name="item_speech_title">Reconnaissance vocale</string>
-    <string name="item_speech_sub">Comprend vos commandes hors ligne · 57 Mo</string>
+    <string name="item_speech_sub">Comprend vos commandes hors ligne (Whisper en français)</string>
     <string name="item_voice_title">Voix Kokoro</string>
     <string name="item_voice_sub">Voix naturelle sur l’appareil · 100 Mo</string>
     <string name="toast_a11y">Touchez « Applications installées » (ou « téléchargées »), puis « Asta phone control », et activez-le.</string>
