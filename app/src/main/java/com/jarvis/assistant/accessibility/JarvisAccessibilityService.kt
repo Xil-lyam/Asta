@@ -309,6 +309,7 @@ class JarvisAccessibilityService : AccessibilityService() {
             "quick_settings" -> GLOBAL_ACTION_QUICK_SETTINGS
             "screenshot" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) GLOBAL_ACTION_TAKE_SCREENSHOT else return "Screenshots by voice need Android 9 or newer."
             "lock" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) GLOBAL_ACTION_LOCK_SCREEN else return "Locking by voice needs Android 9 or newer."
+            "power" -> GLOBAL_ACTION_POWER_DIALOG
             else -> return "Unknown key '$key'."
         }
         return if (performGlobalAction(action)) "Pressed $key." else "Could not press $key."

@@ -149,6 +149,7 @@ object FastCommandRouter {
     private fun screenshotOrLock(t: String): FastCommand? = when {
         SCREENSHOT.matches(t) -> FastCommand.Screenshot
         LOCK.matches(t) -> FastCommand.LockScreen
+        t == "power off phone" -> FastCommand.PowerMenu
         else -> null
     }
 

@@ -43,6 +43,7 @@ sealed interface FastCommand {
     data class TypeText(val text: String) : FastCommand
     data object Screenshot : FastCommand
     data object LockScreen : FastCommand
+    data object PowerMenu : FastCommand
     data class Ask(val kind: QueryKind) : FastCommand
     data class SetMode(val mode: AiMode) : FastCommand
     data class SetLanguage(val lang: String) : FastCommand

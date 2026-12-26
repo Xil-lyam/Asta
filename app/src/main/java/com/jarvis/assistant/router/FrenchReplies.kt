@@ -3,6 +3,8 @@ package com.jarvis.assistant.router
 /** French for the fixed replies. X marks a variable part; anything unknown is left as it is. */
 object FrenchReplies {
     private val table = listOf(
+        "Touch power off to confirm." to "Touchez Éteindre pour confirmer.",
+        "I couldn't open the power menu." to "Je n’ai pas pu ouvrir le menu d’arrêt.",
         "The flashlight blinked." to "La lampe a clignoté.",
         "The camera is open. Press the shutter button yourself." to "L’appareil photo est ouvert. Touchez le déclencheur.",
         "I pressed record." to "J’ai lancé l’enregistrement.",

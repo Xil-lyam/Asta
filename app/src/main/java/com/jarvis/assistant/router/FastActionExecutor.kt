@@ -160,6 +160,10 @@ class FastActionExecutor(
         }
         FastCommand.BlinkFlashlight -> blink(canAct)
         is FastCommand.Capture -> capture(cmd, canAct)
+        FastCommand.PowerMenu -> withPhoneControl { svc ->
+            val msg = svc.pressKey("power")
+            Result(true, msg.startsWith("Pressed"), if (msg.startsWith("Pressed")) "Touch power off to confirm." else "I couldn't open the power menu.")
+        }
         FastCommand.LockScreen -> withPhoneControl { svc ->
             val msg = svc.pressKey("lock")
             Result(true, msg.startsWith("Pressed"), if (msg.startsWith("Pressed")) "Locking the screen." else "I couldn't lock the screen.")
