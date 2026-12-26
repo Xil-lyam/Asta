@@ -3,6 +3,13 @@ package com.jarvis.assistant.router
 /** French for the fixed replies. X marks a variable part; anything unknown is left as it is. */
 object FrenchReplies {
     private val table = listOf(
+        "No unlock code is saved." to "Aucun code enregistré. Dites : configure le code.",
+        "The last attempt failed. Save the code again." to "Le dernier essai a échoué. Enregistrez à nouveau le code.",
+        "Phone unlocked." to "Téléphone déverrouillé.",
+        "Unlocking failed." to "Le déverrouillage a échoué.",
+        "I couldn't find the keypad." to "Je ne trouve pas le clavier du code.",
+        "Enter your code on the screen." to "Saisissez votre code à l’écran.",
+        "I couldn't open that screen." to "Je n’ai pas pu ouvrir cet écran.",
         "Touch power off to confirm." to "Touchez Éteindre pour confirmer.",
         "I couldn't open the power menu." to "Je n’ai pas pu ouvrir le menu d’arrêt.",
         "The flashlight blinked." to "La lampe a clignoté.",

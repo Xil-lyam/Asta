@@ -160,6 +160,24 @@ class FastActionExecutor(
         }
         FastCommand.BlinkFlashlight -> blink(canAct)
         is FastCommand.Capture -> capture(cmd, canAct)
+        FastCommand.Unlock -> withPhoneControl { svc ->
+            val store = com.jarvis.assistant.UnlockCode(app)
+            val pin = store.read()
+            when {
+                pin == null -> Result(true, false, "No unlock code is saved.")
+                store.blocked -> Result(true, false, "The last attempt failed. Save the code again.")
+                !canAct() -> Result(true, false, "Task stopped.")
+                else -> when (svc.unlockWithPin(pin, canAct)) {
+                    true -> Result(true, true, "Phone unlocked.")
+                    false -> { store.blocked = true; Result(true, false, "Unlocking failed.") }
+                    null -> Result(true, false, "I couldn't find the keypad.")
+                }
+            }
+        }
+        FastCommand.SetupUnlockCode -> {
+            val ok = startIntent(Intent(app, com.jarvis.assistant.ui.UnlockCodeActivity::class.java))
+            Result(true, ok, if (ok) "Enter your code on the screen." else "I couldn't open that screen.")
+        }
         FastCommand.PowerMenu -> withPhoneControl { svc ->
             val msg = svc.pressKey("power")
             Result(true, msg.startsWith("Pressed"), if (msg.startsWith("Pressed")) "Touch power off to confirm." else "I couldn't open the power menu.")

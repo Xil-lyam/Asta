@@ -44,6 +44,8 @@ sealed interface FastCommand {
     data object Screenshot : FastCommand
     data object LockScreen : FastCommand
     data object PowerMenu : FastCommand
+    data object Unlock : FastCommand
+    data object SetupUnlockCode : FastCommand
     data class Ask(val kind: QueryKind) : FastCommand
     data class SetMode(val mode: AiMode) : FastCommand
     data class SetLanguage(val lang: String) : FastCommand

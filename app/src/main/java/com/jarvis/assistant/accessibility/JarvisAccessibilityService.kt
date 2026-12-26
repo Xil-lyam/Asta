@@ -315,6 +315,60 @@ class JarvisAccessibilityService : AccessibilityService() {
         return if (performGlobalAction(action)) "Pressed $key." else "Could not press $key."
     }
 
+    /**
+     * Types the owner's PIN on the lock screen, once. True: unlocked. False: typed but still locked.
+     * Null: no keypad found, nothing typed or typing interrupted. The PIN is never logged.
+     */
+    fun unlockWithPin(pin: String, canAct: () -> Boolean): Boolean? {
+        val keyguard = getSystemService(KeyguardManager::class.java)
+        if (!keyguard.isKeyguardLocked) return true
+        @Suppress("DEPRECATION")
+        getSystemService(android.os.PowerManager::class.java).newWakeLock(
+            android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP,
+            "asta:unlock",
+        ).acquire(5000)
+        Thread.sleep(600)
+        val m = resources.displayMetrics
+        val up = Path().apply {
+            moveTo(m.widthPixels / 2f, m.heightPixels * 0.85f)
+            lineTo(m.widthPixels / 2f, m.heightPixels * 0.2f)
+        }
+        dispatchGesture(GestureDescription.Builder()
+            .addStroke(GestureDescription.StrokeDescription(up, 0, 250)).build(), null, null)
+        Thread.sleep(1000)
+        if (!keyguard.isKeyguardLocked) return true
+        // Find every digit before typing anything.
+        val keys = pin.map { lockKey("key$it", it.toString()) ?: return null }
+        for (key in keys) {
+            if (!canAct() || !key.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return null
+            Thread.sleep(150)
+        }
+        Thread.sleep(600)
+        if (keyguard.isKeyguardLocked) lockKey("key_enter", "OK")?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        Thread.sleep(1200)
+        return !keyguard.isKeyguardLocked
+    }
+
+    /** A clickable key of the system lock screen only, by view id or by its label. */
+    private fun lockKey(id: String, label: String): AccessibilityNodeInfo? {
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        windows.forEach { w -> w.root?.let { queue.add(it) } }
+        var byLabel: AccessibilityNodeInfo? = null
+        var seen = 0
+        while (queue.isNotEmpty() && seen++ < 2000) {
+            val n = queue.removeFirst()
+            for (i in 0 until n.childCount) n.getChild(i)?.let { queue.add(it) }
+            if (n.packageName?.toString() != "com.android.systemui") continue
+            var target: AccessibilityNodeInfo? = n
+            while (target != null && !target.isClickable) target = target.parent
+            if (target == null) continue
+            if (n.viewIdResourceName == "com.android.systemui:id/$id") return target
+            val text = (n.text ?: n.contentDescription)?.toString()?.trim()
+            if (text == label) byLabel = target
+        }
+        return byLabel
+    }
+
     /** Launches the best-matching installed app by its visible name (or package name). */
     fun openApp(name: String): String {
         requireUnlocked()

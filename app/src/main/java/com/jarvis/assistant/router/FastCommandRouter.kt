@@ -150,6 +150,8 @@ object FastCommandRouter {
         SCREENSHOT.matches(t) -> FastCommand.Screenshot
         LOCK.matches(t) -> FastCommand.LockScreen
         t == "power off phone" -> FastCommand.PowerMenu
+        t == "unlock phone" -> FastCommand.Unlock
+        t == "setup unlock code" -> FastCommand.SetupUnlockCode
         else -> null
     }
 

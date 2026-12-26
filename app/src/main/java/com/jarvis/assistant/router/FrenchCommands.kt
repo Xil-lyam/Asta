@@ -17,6 +17,8 @@ object FrenchCommands {
         r("(?:ouvre|montre|affiche)(?: moi)? (?:les |mes )?notifications") to "open notifications",
         r("(?:fais|prends|prend)(?: une| un)? capture(?: d ecran)?|capture d ecran") to "take a screenshot",
         r("ver+ouil+(?:e|es|er|ez)? (?:le |mon )?(?:telephone|tel|ecran)") to "lock phone",
+        r("dever+ouil+(?:e|es|er|ez)? (?:le |mon )?(?:telephone|tel|ecran)") to "unlock phone",
+        r("(?:configure|change|regle) (?:le |mon )?code(?: de deverrouillage)?") to "setup unlock code",
         r("(?:etein[st]?|eteindre) (?:le |mon )?(?:telephone|tel)") to "power off phone",
         r("(?:monte|augmente) (?:le )?(?:son|volume)") to "volume up",
         r("(?:baisse|diminue) (?:le )?(?:son|volume)") to "volume down",

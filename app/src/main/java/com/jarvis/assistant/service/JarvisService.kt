@@ -949,6 +949,7 @@ class JarvisService : Service() {
 
     private fun needsUnlock(c: FastCommand) = when (c) {
         is FastCommand.Volume, is FastCommand.Flashlight, is FastCommand.Media, is FastCommand.Ask,
+        FastCommand.Unlock,
         -> false
         else -> true
     }
