@@ -43,7 +43,24 @@ object FrenchCommands {
         RegexOption.IGNORE_CASE,
     )
 
+    // Also matched on the raw sentence, so the contact's name keeps its accents.
+    private val CALL = Regex(
+        "^\\s*(?:(?:hey )?asta[, ]+)?(?:appel(?:le|les|er|ez)?|téléphone à|passe un appel à)\\s+(?:à |sur )?" +
+            "(?:ma |mon |mes |le numéro |le numero |au )?(.+?)(?:,? s['’]il (?:te|vous) pla[iî]t)?[\\s.!?]*$",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** "appelle maman" or "appelle le numéro 06…". Calls through another app are left to phone control. */
+    private fun call(raw: String): String? {
+        val who = CALL.matchEntire(raw)?.groupValues?.get(1) ?: return null
+        val first = who.lowercase().substringBefore(' ')
+        if (first in setOf("moi", "vidéo", "video") || " sur " in who.lowercase()) return null
+        val number = who.all { it.isDigit() || it in " .-+" }
+        return "call " + if (number) who.replace(".", "").replace("-", "") else who
+    }
+
     fun toEnglish(raw: String): String {
+        call(raw)?.let { return it }
         RUN_ROUTINE.matchEntire(raw)?.let { return "run routine " + it.groupValues[1] }
         val t = Normalizer.normalize(raw.lowercase(), Normalizer.Form.NFD)
             .replace(Regex("\\p{Mn}+"), "")

@@ -13,7 +13,8 @@ object SensitiveActions {
         """^\s*(send|call|dial|post|tweet|publish|share|reply|pay|transfer|place order|buy now|confirm payment|delete|submit)\b""",
         RegexOption.IGNORE_CASE,
     )
-    private val affirmative = setOf("yes", "yeah", "yep", "yup", "sure", "ok", "okay", "confirm", "confirmed",
+    private val affirmative = setOf("oui", "ouais", "oui oui", "d'accord", "d’accord", "vas-y", "vas y", "oui vas-y", "confirme", "oui envoie",
+        "yes", "yeah", "yep", "yup", "sure", "ok", "okay", "confirm", "confirmed",
         "go ahead", "yes go ahead", "yeah go ahead", "do it", "send it", "ok send it", "haan", "han", "ha",
         "theek hai", "thik hai", "kar do", "bhej do", "हाँ", "हां", "ठीक है", "कर दो", "भेज दो", "हां कर दो")
 

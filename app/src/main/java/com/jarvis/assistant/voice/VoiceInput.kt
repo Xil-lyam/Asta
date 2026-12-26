@@ -303,6 +303,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         synchronized(lock) {
             command?.stream?.release()
             command = CommandSession(stream, silenceTimeoutMs, onResult, echoToStrip, capturedPhrase).apply {
+                fromWake = afterWake.isNotEmpty()
                 pending.addAll(afterWake) // replay what was said right after the wake word
             }
             afterWake.clear()
@@ -325,6 +326,8 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
         /** Whisper only: the audio kept so far, and whether someone has spoken in it. */
         val audio = ArrayList<FloatArray>()
         var spoke = false
+        /** Started by the wake word, so "Oui ?" from Asta may be in the audio. Never true for an answer to a question. */
+        var fromWake = false
     }
 
     private enum class MicExit { STOPPED, NO_PERMISSION, FAILED, BLOCKED, RESTART }
@@ -611,7 +614,8 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
             }
         }
         val text = clean(stripEcho(heard.trim(), session.echo), session.wakePhrase)
-            .replace(Regex("^(?i)oui[ ,.!?]*"), "").trim().replaceFirstChar { it.uppercase() }
+            .let { if (session.fromWake) it.replace(Regex("^(?i)oui[ ,.!?]*"), "").trim() else it }
+            .replaceFirstChar { it.uppercase() }
         // Only the wake word or "Oui ?" so far: keep waiting for the command.
         if (text.none { it.isLetterOrDigit() } && ms(session.samples) < MAX_COMMAND_MS) {
             session.audio.clear()
