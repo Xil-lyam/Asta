@@ -158,6 +158,8 @@ class FastActionExecutor(
             val msg = svc.pressKey("screenshot")
             Result(true, msg.startsWith("Pressed"), if (msg.startsWith("Pressed")) "Taking a screenshot." else "I couldn't take a screenshot.")
         }
+        FastCommand.BlinkFlashlight -> blink(canAct)
+        is FastCommand.Capture -> capture(cmd, canAct)
         FastCommand.LockScreen -> withPhoneControl { svc ->
             val msg = svc.pressKey("lock")
             Result(true, msg.startsWith("Pressed"), if (msg.startsWith("Pressed")) "Locking the screen." else "I couldn't lock the screen.")
@@ -280,6 +282,49 @@ class FastActionExecutor(
         waitUntil(800) { torchOn == want }
         return if (torchOn == want) Result(true, true, if (want) "Flashlight on." else "Flashlight off.")
         else Result(true, false, "I couldn't turn the flashlight ${if (want) "on" else "off"}.")
+    }
+
+    /** Five flashes, leaving the flashlight off. */
+    private fun blink(canAct: () -> Boolean): Result {
+        val cm = app.getSystemService(CameraManager::class.java)
+        val cameraId = cm.cameraIdList.firstOrNull { id ->
+            cm.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+        } ?: return Result(true, false, "This phone has no flashlight I can use.")
+        try {
+            for (i in 0 until 5) {
+                if (!canAct()) break
+                cm.setTorchMode(cameraId, true)
+                Thread.sleep(250)
+                cm.setTorchMode(cameraId, false)
+                Thread.sleep(250)
+            }
+        } finally {
+            cm.setTorchMode(cameraId, false)
+        }
+        return Result(true, true, "The flashlight blinked.")
+    }
+
+    private fun capture(cmd: FastCommand.Capture, canAct: () -> Boolean): Result = withPhoneControl { svc ->
+        val intent = Intent(
+            if (cmd.video) MediaStore.INTENT_ACTION_VIDEO_CAMERA else MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA,
+        )
+        // Not an official Android option: many camera apps honour one of these, some ignore them.
+        if (cmd.front) {
+            intent.putExtra("android.intent.extra.USE_FRONT_CAMERA", true)
+            intent.putExtra("android.intent.extras.CAMERA_FACING", 1)
+            intent.putExtra("android.intent.extras.LENS_FACING_FRONT", 1)
+        }
+        if (!startIntent(intent)) return@withPhoneControl Result(true, false, "I couldn't open the camera.")
+        Thread.sleep(2500) // the camera needs a moment before its shutter works
+        if (!canAct()) return@withPhoneControl Result(true, false, "Task stopped.")
+        val labels = listOf("Shutter", "Shutter button", "Déclencheur", "Obturateur", "Prendre une photo", "Take photo", "Take picture") +
+            if (cmd.video) listOf("Enregistrer une vidéo", "Démarrer l’enregistrement", "Record video", "Start recording") else emptyList()
+        val pressed = labels.any { svc.tapByText(it, canAct).startsWith("Tapped") }
+        when {
+            !pressed -> Result(true, false, "The camera is open. Press the shutter button yourself.")
+            cmd.video -> Result(true, true, "I pressed record.")
+            else -> Result(true, true, "I pressed the shutter.")
+        }
     }
 
     private fun media(action: MediaAction): Result {

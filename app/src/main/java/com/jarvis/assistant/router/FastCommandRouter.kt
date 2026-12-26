@@ -103,7 +103,7 @@ object FastCommandRouter {
             else -> return null
         }
         return mode(t) ?: language(t, words) ?: runtime(t)
-            ?: press(t) ?: screenshotOrLock(t) ?: scroll(words)
+            ?: press(t) ?: screenshotOrLock(t) ?: capture(t) ?: scroll(words)
             ?: volume(t, words) ?: flashlight(words) ?: media(words)
             ?: query(t) ?: timerOrAlarm(t, words) ?: dial(t) ?: callContact(t)
             ?: settingsPage(t, words) ?: camera(t)
@@ -180,6 +180,14 @@ object FastCommandRouter {
             words.any { it in DOWN_WORDS } -> FastCommand.Volume(VolumeChange.DOWN)
             else -> null
         }
+    }
+
+    private fun capture(t: String): FastCommand? = when (t) {
+        "blink flashlight", "blink the flashlight" -> FastCommand.BlinkFlashlight
+        "take a photo", "take a picture" -> FastCommand.Capture(video = false, front = false)
+        "take a selfie" -> FastCommand.Capture(video = false, front = true)
+        "take a video", "record a video" -> FastCommand.Capture(video = true, front = false)
+        else -> null
     }
 
     private fun flashlight(words: List<String>): FastCommand? {

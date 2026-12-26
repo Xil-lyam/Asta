@@ -29,6 +29,10 @@ sealed interface FastCommand {
     data class Guide(val topic: GuideTopic?, val appName: String? = null) : FastCommand
     data class OpenSettings(val page: String, val toggleRequested: Boolean = false) : FastCommand
     data object OpenCamera : FastCommand
+    data object BlinkFlashlight : FastCommand
+
+    /** Opens the camera and presses its shutter: a photo, or the start of a video. */
+    data class Capture(val video: Boolean, val front: Boolean) : FastCommand
     data class SetAlarm(val hour: Int, val minute: Int) : FastCommand
     data class SetTimer(val seconds: Int) : FastCommand
     data class Dial(val number: String) : FastCommand

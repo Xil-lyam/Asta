@@ -662,7 +662,7 @@ class JarvisService : Service() {
     private fun typeOf(c: FastCommand) = when (c) {
         is FastCommand.Volume, is FastCommand.Flashlight, is FastCommand.Media, is FastCommand.Ask,
         is FastCommand.SetMode, is FastCommand.SetLanguage, is FastCommand.SetAlarm, is FastCommand.SetTimer,
-        FastCommand.Screenshot, FastCommand.LockScreen, is FastCommand.RuntimeControl,
+        FastCommand.Screenshot, FastCommand.LockScreen, FastCommand.BlinkFlashlight, is FastCommand.RuntimeControl,
         -> TaskType.INSTANT
         else -> TaskType.PHONE
     }

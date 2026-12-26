@@ -3,6 +3,10 @@ package com.jarvis.assistant.router
 /** French for the fixed replies. X marks a variable part; anything unknown is left as it is. */
 object FrenchReplies {
     private val table = listOf(
+        "The flashlight blinked." to "La lampe a clignoté.",
+        "The camera is open. Press the shutter button yourself." to "L’appareil photo est ouvert. Touchez le déclencheur.",
+        "I pressed record." to "J’ai lancé l’enregistrement.",
+        "I pressed the shutter." to "J’ai appuyé sur le déclencheur.",
         "I can't control the phone yet. Please turn on phone control in the Asta app." to "Activez d’abord le contrôle du téléphone dans Asta.",
         "I'm still finishing the previous task. Please try again in a moment." to "Je termine la tâche précédente. Réessayez dans un instant.",
         "I ran out of steps before finishing. The task may be partly done." to "La tâche n’est peut-être que partiellement terminée.",
