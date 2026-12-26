@@ -4,15 +4,15 @@ import java.security.SecureRandom
 
 /** Fixed settings for the on-device model server. Pure, so the command line can be unit-tested. */
 object RuntimeConfig {
-    const val MODEL_FILE = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
-    const val MODEL_NAME = "qwen2.5-1.5b-instruct"
+    const val MODEL_FILE = "Qwen3-1.7B.Q4_K_M.gguf"
+    const val MODEL_NAME = "qwen3-1.7b"
     const val BINARY = "libllama_server.so"
     const val BUILTIN_PROFILE_ID = "builtin-on-device-qwen"
 
-    /** Tried in order. Both are public Hugging Face repositories for the same model (Qwen2.5-1.5B-Instruct, Q4_K_M). */
+    /** Tried in order. Two public Hugging Face conversions of Qwen3-1.7B (Q4_K_M). */
     val MODEL_URLS = listOf(
-        "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
-        "https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+        "https://huggingface.co/QuantFactory/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B.Q4_K_M.gguf",
+        "https://huggingface.co/PatnaikAshish/Qwen3-1.7B-Instruct-Q4_K_M-GGUF/resolve/main/qwen3-1.7b-instruct-q4_k_m.gguf",
     )
 
     /** Four threads on an 8-core phone: the big cores do the work, the small ones keep the rest of the phone responsive. */
@@ -30,6 +30,8 @@ object RuntimeConfig {
         "--cache-ram", "512",
         "--api-key", apiKey,
         "--no-webui",
+        // Qwen3 thinks before answering unless told not to, which is far too slow on a phone.
+        "--reasoning-budget", "0",
     )
 
     fun newApiKey(): String {

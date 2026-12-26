@@ -161,7 +161,7 @@
     <string name="runtime_downloading_percent">Téléchargement du modèle local : %1$d %% (%2$s)</string>
     <string name="runtime_downloading">Téléchargement du modèle local… (%1$s)</string>
     <string name="runtime_installed">Modèle local : installé. Il démarre au besoin puis s’arrête pour économiser la mémoire.</string>
-    <string name="runtime_not_downloaded">Le modèle local (environ 1 Go) n’est pas encore téléchargé.</string>
+    <string name="runtime_not_downloaded">Le modèle local (environ 1,3 Go) n’est pas encore téléchargé.</string>
     <string name="local_none">Aucun modèle n’est configuré sur le téléphone. Ajoutez-en un dans la page Modèles, par exemple https://localhost:8080/v1.</string>
     <string name="local_down">Modèle sur le téléphone (%1$s) : arrêté. Asta le démarre via Termux au besoin.</string>
     <string name="mode_auto_hint">Les questions courtes et simples utilisent le modèle du téléphone. Les questions difficiles, d’actualité ou en hindi utilisent vos modèles en ligne si internet fonctionne.</string>

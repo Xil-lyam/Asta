@@ -132,7 +132,11 @@ class EmbeddedRuntime private constructor(context: Context) {
                 onPhase = { p -> set(Status(Phase.DOWNLOADING, p, lastPct)) },
             )
             when (result) {
-                is GgufDownloader.Result.Ok -> { set(Status(Phase.STOPPED)); return }
+                is GgufDownloader.Result.Ok -> {
+                    // The previous model is no longer used: give its space back.
+                    listOf("", ".ok", ".part").forEach { File(modelFile().parentFile, "qwen2.5-1.5b-instruct-q4_k_m.gguf$it").delete() }
+                    set(Status(Phase.STOPPED)); return
+                }
                 GgufDownloader.Result.Cancelled -> { set(Status(Phase.NO_MODEL, "Download paused. It will resume where it stopped.")); return }
                 is GgufDownloader.Result.Failed -> {
                     lastReason = result.reason
