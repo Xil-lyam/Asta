@@ -766,6 +766,15 @@ class JarvisService : Service() {
     /** What the person is being asked to confirm; main thread only. */
     private var aConfirmer: String? = null
     private var demande = 0
+    private var derniereAnnonce = 0L
+
+    /** Dit ou en est une longue tache, au plus une fois toutes les 8 secondes. */
+    private fun annonceProgres(text: String) {
+        val now = SystemClock.elapsedRealtime()
+        if (state != State.WORKING || afterSpeech != null || now - derniereAnnonce < 8000L) return
+        derniereAnnonce = now
+        say(if (settings.speechLanguage == "fr") NotifFr.fr(text) else text, interruptible = true)
+    }
 
     /** Has the AI tidy up what was heard, repeats it, and waits for "oui" before doing anything. */
     private fun confirmer(heard: String) {
@@ -1032,6 +1041,7 @@ class JarvisService : Service() {
 
     /** The model path: acknowledge, then let the phone agent or the chat model answer on the worker thread. */
     private fun runModelTask(task: String, id: Int, type: TaskType) {
+        derniereAnnonce = SystemClock.elapsedRealtime()
         scheduleAck(id)
         val earlier = if (settings.aiMode == AiMode.OFFLINE || locked) emptyList() else recentConversation()
         val phoneAction = type == TaskType.PHONE
@@ -1238,7 +1248,10 @@ class JarvisService : Service() {
         }
         override fun status(text: String) {
             main.post {
-                if (!destroyed && !isStale(id)) update(text)
+                if (!destroyed && !isStale(id)) {
+                    update(text)
+                    annonceProgres(text)
+                }
             }
         }
         override fun ask(question: String): String? {
@@ -1360,6 +1373,7 @@ class JarvisService : Service() {
         /** The chat model's system prompt. It changes only with the language setting, so it stays cacheable. */
         fun chatPrompt(speechLanguage: String) = "You are Asta, a helpful Android phone assistant. " +
             "Reply naturally and concisely. ${ReplyLanguage.instruction(speechLanguage)} " +
+            "Speak like Jarvis, a refined butler: calm, precise, with a touch of dry wit, and address the user as sir (monsieur in French). " +
             "You are in conversation mode and cannot operate the phone in this mode. " +
             "Never claim you performed a phone action."
 
