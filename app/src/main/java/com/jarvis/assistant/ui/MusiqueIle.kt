@@ -99,6 +99,7 @@ object MusiqueIle {
     /** Runs a music order and returns the reply, or null when the sentence is not for this player. */
     fun handle(context: Context, text: String): Pair<Boolean, String>? {
         val t = plain(text)
+        ScanCreditActivity.handle(t)?.let { return it }
         Fenetres.handle(t)?.let { return it }
         if ("youtube" in t) return null
         val music = Regex("\\b(musique|chanson|morceau|liste|titre)s?\\b").containsMatchIn(t)
