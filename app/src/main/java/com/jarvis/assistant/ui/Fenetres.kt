@@ -2,6 +2,11 @@ package com.jarvis.assistant.ui
 
 import android.Manifest
 import android.accessibilityservice.AccessibilityService
+import android.content.Intent
+import android.provider.ContactsContract
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.EditText
 import android.content.ContentUris
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
@@ -37,6 +42,20 @@ object Fenetres {
 
     /** [t] is the sentence in lower case without accents. Null when it is not about the windows. */
     fun handle(t: String): Pair<Boolean, String>? {
+        // Sans dire "fenetre" : une seule fenetre avec la tache demandee.
+        if (!t.contains("fenetre")) {
+            val task = when {
+                Regex("^(liste|montre|affiche|ouvre)\\w*\\b.*\\bfavoris?\\b").containsMatchIn(t) -> "contacts favoris"
+                Regex("^(efface|supprime)\\w*\\b.*\\bphotos?\\b").containsMatchIn(t) -> "effacer des photos"
+                Regex("^(montre|affiche|ouvre)\\w*\\b.*\\bbloc notes?\\b").containsMatchIn(t) -> "bloc notes"
+                else -> null
+            }
+            if (task != null) {
+                val s = JarvisAccessibilityService.instance ?: return false to "Activez le contrôle du téléphone."
+                main.post { contents.clear(); contents.add(task); show(s) }
+                return true to "D’accord."
+            }
+        }
         if (!Regex("\\bfenetres?\\b").containsMatchIn(t)) return null
         val n = "(1|2|3|4|un|une|deux|trois|quatre)"
         val count = Regex("\\bouvr\\w* (?:moi )?$n fenetres?\\b").find(t)?.let { numbers[it.groupValues[1]] }
@@ -101,6 +120,37 @@ object Fenetres {
             cell.addView(label("${i + 1}. ${what.ifEmpty { "vide" }}"))
             cell.addView(ScrollView(service).apply { addView(body) })
             when {
+                "favori" in what -> favoris(service).let { found ->
+                    if (found.isEmpty()) body.addView(label("Aucun favori, ou contacts non autorisés"))
+                    found.forEach { (name, number) ->
+                        body.addView(label("★ $name\n$number").apply {
+                            setOnClickListener {
+                                close()
+                                runCatching { service.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                            }
+                        })
+                    }
+                }
+                "photo" in what && Regex("efface|supprime").containsMatchIn(what) -> {
+                    body.addView(label("Appui long pour effacer"))
+                    photos(service, body, dp(130))
+                }
+                "note" in what -> {
+                    val notes = service.getSharedPreferences("notes", 0)
+                    body.addView(EditText(service).apply {
+                        setText(notes.getString("texte", ""))
+                        hint = "Écrivez ici"
+                        setTextColor(Color.WHITE)
+                        setHintTextColor(Color.GRAY)
+                        minLines = 6
+                        gravity = Gravity.TOP
+                        addTextChangedListener(object : TextWatcher {
+                            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+                            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+                            override fun afterTextChanged(s: Editable?) { notes.edit().putString("texte", s.toString()).apply() }
+                        })
+                    })
+                }
                 "musique" in what -> {
                     body.addView(label("⏯ Pause / lecture", 15f).apply { setOnClickListener { MusiqueIle.toggle() } })
                     val songs = MusiqueIle.all(service)
@@ -124,7 +174,7 @@ object Fenetres {
             service.resources.displayMetrics.widthPixels - dp(12),
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            if (contents.any { "note" in it }) WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
@@ -134,6 +184,22 @@ object Fenetres {
         if (runCatching { wm.addView(all, p) }.isFailure) return
         root = all
         manager = wm
+    }
+
+    private fun favoris(service: AccessibilityService): List<Pair<String, String>> = runCatching {
+        val found = mutableListOf<Pair<String, String>>()
+        val phone = ContactsContract.CommonDataKinds.Phone.CONTENT_URI
+        service.contentResolver.query(phone, arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
+            "${ContactsContract.CommonDataKinds.Phone.STARRED} = 1", null, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)?.use {
+            while (it.moveToNext()) found += (it.getString(0) ?: "?") to (it.getString(1) ?: "")
+        }
+        found.distinctBy { it.first }
+    }.getOrDefault(emptyList())
+
+    /** Android asks to confirm before the picture is deleted. */
+    private fun effacer(service: AccessibilityService, uri: Uri) {
+        close()
+        runCatching { service.startActivity(Intent(service, EffacerPhotoActivity::class.java).setData(uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
     /** The latest pictures; touch one to see it larger, touch again to come back. */
@@ -162,6 +228,7 @@ object Fenetres {
                 main.post {
                     body.addView(ImageView(service).apply {
                         setImageBitmap(picture)
+                        setOnLongClickListener { effacer(service, uri); true }
                         scaleType = ImageView.ScaleType.CENTER_CROP
                         setOnClickListener {
                             val big = scaleType == ImageView.ScaleType.FIT_CENTER
