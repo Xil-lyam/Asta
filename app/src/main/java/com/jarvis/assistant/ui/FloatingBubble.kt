@@ -229,8 +229,15 @@ class FloatingBubble(private val service: AccessibilityService) {
             paint.shader = RadialGradient(100f, 100f, 88f, intArrayOf(0x886C8CFF.toInt(), 0x006C8CFF), floatArrayOf(0.8f, 1f), Shader.TileMode.CLAMP)
             canvas.drawCircle(100f, 100f, 88f, paint)
             paint.shader = null
-            paint.color = Color.rgb(8, 15, 43)
+            // Verre liquide : disque translucide et reflet en haut.
+            paint.color = Color.BLACK
+            paint.shader = LinearGradient(48f, 28f, 152f, 172f,
+                Color.argb(185, 45, 70, 130), Color.argb(160, 8, 15, 43), Shader.TileMode.CLAMP)
             canvas.drawCircle(100f, 100f, 72f, paint)
+            paint.shader = LinearGradient(0f, 32f, 0f, 95f,
+                Color.argb(130, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP)
+            canvas.drawOval(52f, 32f, 148f, 95f, paint)
+            paint.shader = null
             line.shader = neon
             line.strokeWidth = 5f
             canvas.drawCircle(100f, 100f, 72f, line)

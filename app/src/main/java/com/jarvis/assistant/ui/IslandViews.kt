@@ -88,8 +88,8 @@ class IslandFrame @JvmOverloads constructor(context: Context, attrs: AttributeSe
         shape.addRoundRect(rect, radiusNow, radiusNow, Path.Direction.CW)
         // Liquid glass: deep body tinted by the state colour, a halo and a lit top edge.
         fill.shader = android.graphics.LinearGradient(0f, rect.top, 0f, rect.bottom,
-            Color.argb(244, 14, 24, 48),
-            Color.argb(236, Color.red(accent) / 6, Color.green(accent) / 6, Color.blue(accent) / 4),
+            Color.argb(190, 40, 60, 110),
+            Color.argb(170, Color.red(accent) / 5, Color.green(accent) / 5, Color.blue(accent) / 3),
             android.graphics.Shader.TileMode.CLAMP)
         rimLight.shader = null
         rimLight.color = accent
@@ -97,6 +97,15 @@ class IslandFrame @JvmOverloads constructor(context: Context, attrs: AttributeSe
         rimLight.strokeWidth = 5 * density
         canvas.drawPath(shape, rimLight)
         canvas.drawPath(shape, fill)
+        // Reflet liquide sur le haut de la vitre.
+        rimLight.style = Paint.Style.FILL
+        rimLight.alpha = 255
+        rimLight.shader = android.graphics.LinearGradient(0f, rect.top, 0f, rect.top + rect.height() * 0.55f,
+            0x66FFFFFF, 0x00FFFFFF, android.graphics.Shader.TileMode.CLAMP)
+        canvas.drawPath(shape, rimLight)
+        rimLight.shader = null
+        rimLight.style = Paint.Style.STROKE
+        rimLight.color = accent
         rimLight.alpha = 255
         rimLight.strokeWidth = 1.2f * density
         rimLight.shader = android.graphics.LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
