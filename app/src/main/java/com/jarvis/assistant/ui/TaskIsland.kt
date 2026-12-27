@@ -125,6 +125,10 @@ class TaskIsland(private val service: AccessibilityService) {
         }
         views.forEachIndexed { i, view ->
             view.setOnClickListener {
+                if (chosen == photos[i]) {
+                    collapse()
+                    runCatching { service.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(photos[i], "image/*").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
+                }
                 chosen = photos[i]
                 views.forEachIndexed { k, other -> other.animate().alpha(if (k == i) 1f else 0.5f).setDuration(160).start() }
             }
