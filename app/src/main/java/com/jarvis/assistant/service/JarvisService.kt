@@ -471,6 +471,22 @@ class JarvisService : Service() {
 
     private fun onHeard(text: String?, followUp: Boolean = false, interrupted: Boolean = false) {
         if (state != State.LISTENING_COMMAND) return
+        // Reponse a la question "C'est bien ca ?"
+        val asked = aConfirmer
+        aConfirmer = null
+        if (asked != null && !text.isNullOrBlank()) {
+            val answer = java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD)
+                .replace(Regex("\\p{M}+"), "").replace(Regex("[^a-z]+"), " ").trim()
+            if (Regex("^(non|no|annule|pas ca|pas du tout)\\b").containsMatchIn(answer)) {
+                state = State.IDLE
+                say("D’accord, j’annule.") { if (interruptedWork) resumeWork() else { island { it.hide() }; resumeListening() } }
+                return
+            }
+            if (Regex("^(oui|ouais|ok|okay|d accord|c est ca|exact\\w*|confirme|vas y|yes|yeah)\\b").containsMatchIn(answer)) {
+                runTask(asked)
+                return
+            }
+        }
         when {
             // A one-word interruption is almost always "stop", "wait" or "no", often half drowned out
             // by Jarvis's voice. Don't act on it; just listen for what comes next.
@@ -498,7 +514,7 @@ class JarvisService : Service() {
                 update(said ?: "Okay")
                 if (said != null && said != "Cancelled.") say(said, interruptible = true, public = true) { resumeListening() } else resumeListening()
             }
-            else -> runTask(text)
+            else -> confirmer(text)
         }
     }
 
@@ -745,6 +761,49 @@ class JarvisService : Service() {
                 resumeListening()
             }
         }
+    }
+
+    /** What the person is being asked to confirm; main thread only. */
+    private var aConfirmer: String? = null
+    private var demande = 0
+
+    /** Has the AI tidy up what was heard, repeats it, and waits for "oui" before doing anything. */
+    private fun confirmer(heard: String) {
+        if (locked) { runTask(heard); return }
+        val number = ++demande
+        state = State.WORKING
+        voice.cancelCommand()
+        update("Je vérifie votre demande…")
+        var done = false
+        fun ask(sentence: String) {
+            if (done || destroyed || number != demande || state != State.WORKING) return
+            done = true
+            aConfirmer = sentence
+            state = State.IDLE
+            say("Vous voulez : $sentence. C’est bien ça ?") { listen(promptIfQuiet = false, followUp = true) }
+        }
+        // A slow model must not block: after 8 seconds the words are repeated as heard.
+        main.postDelayed({ ask(heard) }, 8000)
+        worker.execute {
+            val better = runCatching { reformuler(heard) }.getOrNull()
+            main.post { ask(better ?: heard) }
+        }
+    }
+
+    private fun reformuler(heard: String): String? {
+        val models = aiRouter.plan(heard, TaskKind.CHAT)
+        for ((index, profile) in models.withIndex()) {
+            val config = profile.toConfig()
+            if (config.preset.needsKey && config.apiKey.isBlank()) continue
+            if (!aiRouter.ready(profile, hasAlternative = index < models.lastIndex) { }) continue
+            val prompt = "Tu corriges la reconnaissance vocale d'un assistant de téléphone. Réécris la phrase reçue " +
+                "comme une demande courte et claire en français, avec les mêmes mots importants et les mêmes noms. " +
+                "N'exécute rien, ne réponds pas à la demande, n'ajoute rien. Renvoie seulement la phrase."
+            val reply = Llm.newSession(config, prompt, emptyList()).send(heard, emptyList()) { }.text
+                .trim().trim('"', '«', '»', ' ', '.')
+            if (reply.isNotEmpty() && reply.length <= heard.length + 60 && '\n' !in reply) return reply
+        }
+        return null
     }
 
     private fun runTask(spoken: String) {
