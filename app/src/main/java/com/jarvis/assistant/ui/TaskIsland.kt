@@ -62,14 +62,7 @@ class TaskIsland(private val service: AccessibilityService) {
 
     /** Opens the island as a player with its list of titles. */
     fun showMusic() {
-        photos = emptyList()
-        music = true
-        mode = Mode.DONE
-        status = ""
-        MusiqueIle.onChange = { if (music) render() }
-        render()
-        expand()
-        main.removeCallbacks(autoCollapse)
+        MiniLecteur.show(service)
     }
 
     private fun renderMusic(b: ViewIslandBinding) {

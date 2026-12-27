@@ -21,6 +21,9 @@ object MusiqueIle {
     var index = 0
         private set
     var onChange: () -> Unit = {}
+    var onMini: () -> Unit = {}
+    private fun changed() { onChange(); onMini() }
+    fun all(context: Context): List<Song> = library(context)
     private var player: MediaPlayer? = null
 
     val active get() = player != null
@@ -60,13 +63,13 @@ object MusiqueIle {
                 start()
             }
         }.getOrNull()
-        onChange()
+        changed()
     }
 
     fun toggle() {
         val p = player ?: return
         if (p.isPlaying) p.pause() else p.start()
-        onChange()
+        changed()
     }
 
     fun move(context: Context, step: Int) {
@@ -78,7 +81,7 @@ object MusiqueIle {
         val wasCurrent = position == index
         queue.removeAt(position)
         if (position < index) index--
-        if (queue.isEmpty()) stop() else if (wasCurrent) start(context, index.coerceAtMost(queue.lastIndex)) else onChange()
+        if (queue.isEmpty()) stop() else if (wasCurrent) start(context, index.coerceAtMost(queue.lastIndex)) else changed()
     }
 
     private fun release() {
@@ -90,7 +93,7 @@ object MusiqueIle {
         release()
         queue.clear()
         index = 0
-        onChange()
+        changed()
     }
 
     /** Runs a music order and returns the reply, or null when the sentence is not for this player. */
@@ -135,7 +138,7 @@ object MusiqueIle {
         if (found.isEmpty()) return if (music || add != null) false to "Je ne trouve pas ce titre." else null
         if (add != null) {
             queue.addAll(found)
-            if (player == null) start(context, 0) else onChange()
+            if (player == null) start(context, 0) else changed()
             return true to "Ajouté à la liste."
         }
         queue.clear(); queue.addAll(found); start(context, 0)
