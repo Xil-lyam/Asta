@@ -12,6 +12,6 @@
     <color name="ok">#5FBF7F</color>
     <color name="warn">#D9A44A</color>
     <color name="danger">#E5534B</color>
-    <color name="glass_fill">#1AB4D2FF</color>
-    <color name="glass_edge">#4DD6EBFF</color>
+    <color name="glass_fill">#2EB4D2FF</color>
+    <color name="glass_edge">#80E6F4FF</color>
 </resources>

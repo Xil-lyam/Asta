@@ -47,11 +47,16 @@ object MiniLecteur {
         val box = LinearLayout(service).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(8), dp(6), dp(8), dp(8))
-            background = GradientDrawable().apply {
-                setColor(0xF2080F2B.toInt())
-                cornerRadius = 24 * d
-                setStroke(dp(1), 0xFF8B5CFF.toInt())
-            }
+            // Verre liquide mini lecteur : fond translucide et reflet.
+            background = android.graphics.drawable.LayerDrawable(arrayOf(
+                GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(0xC02A3D73.toInt(), 0xAA101A40.toInt(), 0xC01B2F66.toInt())).apply {
+                    cornerRadius = 28 * d
+                    setStroke(dp(1), 0x99FFFFFF.toInt())
+                },
+                GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(0x55FFFFFF, 0x0AFFFFFF, 0x00FFFFFF)).apply { cornerRadius = 28 * d },
+            ))
         }
         val title = label("", 15f)
         val buttons = LinearLayout(service).apply { gravity = Gravity.CENTER }
@@ -104,6 +109,10 @@ object MiniLecteur {
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             y = TaskIsland.topOffset(service) + dp(48)
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                flags = flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+                blurBehindRadius = dp(12)
+            }
         }
         val wm = service.getSystemService(WindowManager::class.java)
         if (runCatching { wm.addView(box, p) }.isFailure) return
