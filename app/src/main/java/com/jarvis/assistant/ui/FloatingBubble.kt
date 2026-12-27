@@ -203,49 +203,69 @@ class FloatingBubble(private val service: AccessibilityService) {
         }
     }
 
-    /** The bubble itself: the launcher icon's night glass with its dot and voice bars, dimmed while Asta is off. */
+    /** The bubble itself: the neon launcher icon; the waves move while listening, dimmed while Asta is off. */
     class OrbView(context: Context) : View(context) {
         var mode: Phase = Phase.IDLE
             set(value) { if (field != value) { field = value; invalidate() } }
 
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+        private val path = android.graphics.Path()
         private val start = SystemClock.uptimeMillis()
+        private val violet = Color.rgb(139, 92, 255)
+        private val cyan = Color.rgb(0, 217, 255)
+        private val neon = LinearGradient(28f, 28f, 172f, 172f, violet, cyan, Shader.TileMode.CLAMP)
 
         override fun onDraw(canvas: Canvas) {
-            val cx = width / 2f
-            val cy = height / 2f
-            val full = min(width, height) / 2f
             val listening = mode == Phase.LISTENING
             val t = (SystemClock.uptimeMillis() - start) / 1000f
-            val pulse = if (listening) (sin(t * 5f) + 1f) / 2f else 0f
-            val r = full * (0.76f + 0.04f * pulse)
-            val off = mode == Phase.OFF
+            val move = if (listening) sin(t * 6f) * 12f else 0f
+            val s = min(width, height) / 180f
+            canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), if (mode == Phase.OFF) 130 else 255)
+            canvas.translate(width / 2f - 100f * s, height / 2f - 100f * s)
+            canvas.scale(s, s)
 
-            // Shadow, so it stands out on light and dark wallpapers alike.
-            paint.shader = RadialGradient(cx, cy + r * 0.12f, r * 1.3f, intArrayOf(0x66000000, 0x00000000), floatArrayOf(0.6f, 1f), Shader.TileMode.CLAMP)
-            canvas.drawCircle(cx, cy + r * 0.12f, r * 1.3f, paint)
-
-            // Night-blue glass.
-            paint.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, Color.rgb(28, 66, 140), Color.rgb(5, 9, 28), Shader.TileMode.CLAMP)
-            canvas.drawCircle(cx, cy, r, paint)
+            // Halo, then the night disc and its neon rim.
+            paint.shader = RadialGradient(100f, 100f, 88f, intArrayOf(0x886C8CFF.toInt(), 0x006C8CFF), floatArrayOf(0.8f, 1f), Shader.TileMode.CLAMP)
+            canvas.drawCircle(100f, 100f, 88f, paint)
             paint.shader = null
-            line.strokeWidth = r * 0.05f
-            line.color = Color.argb(if (off) 80 else 150, 214, 235, 255)
-            canvas.drawCircle(cx, cy, r - line.strokeWidth / 2, line)
+            paint.color = Color.rgb(8, 15, 43)
+            canvas.drawCircle(100f, 100f, 72f, paint)
+            line.shader = neon
+            line.strokeWidth = 5f
+            canvas.drawCircle(100f, 100f, 72f, line)
 
-            // The island's dot and voice bars; the bars move while listening.
-            val u = r / 31f
-            paint.color = if (off) Color.argb(130, 140, 196, 255) else Color.rgb(140, 196, 255)
-            canvas.drawCircle(cx - 15f * u, cy, 7f * u, paint)
-            line.strokeWidth = 3.5f * u
-            line.color = Color.argb(if (off) 130 else 255, 244, 247, 255)
-            for ((i, half) in floatArrayOf(4f, 9f, 6f, 2f).withIndex()) {
-                val h = half * u * if (listening) 0.6f + 0.6f * abs(sin(t * 6f + i)) else 1f
-                val x = cx + (-1f + 7f * i) * u
-                canvas.drawLine(x, cy - h, x, cy + h, line)
-            }
+            canvas.save()
+            canvas.rotate(-8f, 100f, 100f)
+            line.strokeWidth = 6f
+            canvas.drawOval(17f, 75f, 183f, 125f, line)
+            canvas.restore()
+            line.shader = null
+
+            wave(canvas, violet, 6f, 28f, 108f, 65f, 65f - move, 100f, 105f, 172f, 95f)
+            wave(canvas, cyan, 5f, 35f, 118f, 75f, 85f + move, 105f, 112f, 165f, 108f)
+
+            // Sparkle.
+            path.reset()
+            path.moveTo(145f, 35f)
+            for ((x, y) in listOf(151f to 49f, 165f to 55f, 151f to 61f, 145f to 75f, 139f to 61f, 125f to 55f, 139f to 49f)) path.lineTo(x, y)
+            path.close()
+            paint.color = Color.rgb(139, 139, 255)
+            canvas.drawPath(path, paint)
+
+            canvas.restore()
             if (listening) postInvalidateOnAnimation()
+        }
+
+        /** One wave; (x2, y2) is where the smooth second half ends. */
+        private fun wave(canvas: Canvas, color: Int, width: Float, x0: Float, y0: Float, qx: Float, qy: Float, x1: Float, y1: Float, x2: Float, y2: Float) {
+            path.reset()
+            path.moveTo(x0, y0)
+            path.quadTo(qx, qy, x1, y1)
+            path.quadTo(2 * x1 - qx, 2 * y1 - qy, x2, y2)
+            line.color = color
+            line.strokeWidth = width
+            canvas.drawPath(path, line)
         }
     }
 
