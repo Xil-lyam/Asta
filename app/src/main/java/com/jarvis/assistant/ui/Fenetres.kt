@@ -90,6 +90,7 @@ object Fenetres {
         runCatching { manager?.removeView(v) }
     }
 
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun show(service: AccessibilityService) {
         close()
         val d = service.resources.displayMetrics.density
@@ -100,11 +101,18 @@ object Fenetres {
             setTextColor(Color.WHITE)
             setPadding(dp(8), dp(6), dp(8), dp(6))
         }
-        fun glass() = GradientDrawable().apply {
-            setColor(0xF2080F2B.toInt())
-            cornerRadius = 18 * d
-            setStroke(dp(1), 0xFF8B5CFF.toInt())
-        }
+        val sizes = service.getSharedPreferences("fenetres", 0)
+        val screen = service.resources.displayMetrics
+        // Verre liquide : fond translucide, reflet en haut et bord clair.
+        fun glass() = android.graphics.drawable.LayerDrawable(arrayOf(
+            GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xB32A3D73.toInt(), 0x99101A40.toInt(), 0xB31B2F66.toInt())).apply {
+                cornerRadius = 26 * d
+                setStroke(dp(1), 0x99FFFFFF.toInt())
+            },
+            GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0x55FFFFFF, 0x0AFFFFFF, 0x00FFFFFF)).apply { cornerRadius = 26 * d },
+        ))
 
         val all = LinearLayout(service).apply { orientation = LinearLayout.VERTICAL }
         all.addView(label("✕ Fermer").apply {
@@ -118,7 +126,32 @@ object Fenetres {
             val cell = LinearLayout(service).apply { orientation = LinearLayout.VERTICAL; background = glass() }
             val body = LinearLayout(service).apply { orientation = LinearLayout.VERTICAL }
             cell.addView(label("${i + 1}. ${what.ifEmpty { "vide" }}"))
-            cell.addView(ScrollView(service).apply { addView(body) })
+            cell.addView(ScrollView(service).apply { addView(body) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+            // Poignee : glisser pour changer la hauteur de la fenetre et la largeur du panneau.
+            var x0 = 0f
+            var y0 = 0f
+            var w0 = 0
+            var h0 = 0
+            cell.addView(label("⇲", 22f).apply {
+                gravity = Gravity.END
+                setOnTouchListener { _, e ->
+                    val lp = all.layoutParams as WindowManager.LayoutParams
+                    when (e.actionMasked) {
+                        android.view.MotionEvent.ACTION_DOWN -> {
+                            x0 = e.rawX; y0 = e.rawY; w0 = lp.width; h0 = cell.height
+                        }
+                        android.view.MotionEvent.ACTION_MOVE -> {
+                            lp.width = (w0 + 2 * (e.rawX - x0).toInt()).coerceIn(dp(220), screen.widthPixels - dp(12))
+                            cell.layoutParams.height = (h0 + (e.rawY - y0).toInt()).coerceIn(dp(120), screen.heightPixels * 3 / 4)
+                            cell.requestLayout()
+                            runCatching { service.getSystemService(WindowManager::class.java).updateViewLayout(all, lp) }
+                        }
+                        android.view.MotionEvent.ACTION_UP ->
+                            sizes.edit().putInt("largeur", lp.width).putInt("hauteur$i", cell.layoutParams.height).apply()
+                    }
+                    true
+                }
+            })
             when {
                 "favori" in what -> favoris(service).let { found ->
                     if (found.isEmpty()) body.addView(label("Aucun favori, ou contacts non autorisés"))
@@ -167,11 +200,11 @@ object Fenetres {
                     "${service.getSystemService(BatteryManager::class.java).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)} %", 34f))
                 what.isNotEmpty() -> body.addView(label(what, 18f))
             }
-            row?.addView(cell, LinearLayout.LayoutParams(0, dp(200), 1f).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) })
+            row?.addView(cell, LinearLayout.LayoutParams(0, sizes.getInt("hauteur$i", dp(200)), 1f).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) })
         }
 
         val p = WindowManager.LayoutParams(
-            service.resources.displayMetrics.widthPixels - dp(12),
+            sizes.getInt("largeur", screen.widthPixels).coerceAtMost(screen.widthPixels - dp(12)),
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             if (contents.any { "note" in it }) WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
@@ -179,6 +212,11 @@ object Fenetres {
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             y = TaskIsland.topOffset(service) + dp(48)
+            // Flou derriere la vitre (Android 12 et plus, si le telephone le permet).
+            if (Build.VERSION.SDK_INT >= 31) {
+                flags = flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+                blurBehindRadius = dp(12)
+            }
         }
         val wm = service.getSystemService(WindowManager::class.java)
         if (runCatching { wm.addView(all, p) }.isFailure) return
